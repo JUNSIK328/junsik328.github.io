@@ -785,6 +785,8 @@
     var subject = '[견적 요청] ' + item.name + (item.id === 'fridge' ? ' ' + sel.size : item.id === 'dishwasher' && sel.grade === 'mid' ? ' 중형' : '');
 
     document.getElementById('rfq-text').textContent = text;
+    document.getElementById('rfq-text').scrollTop = 0;
+    document.getElementById('rfq-budget').value = budget ? budget.toLocaleString('ko-KR') : document.getElementById('rfq-budget').value;
     var mail = 'mailto:gamjaking419@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
     document.getElementById('rfq-mail').href = mail;
     document.getElementById('rfq-sms').href = 'sms:?&body=' + encodeURIComponent(text);
@@ -797,6 +799,11 @@
   }
 
   document.getElementById('rfq-build').addEventListener('click', function(){ buildRFQ(false); });
+
+  document.getElementById('rfq-budget').addEventListener('input', function(e){
+    var d = e.target.value.replace(/[^0-9]/g,'');
+    e.target.value = d ? Number(d).toLocaleString('ko-KR') : '';
+  });
   document.getElementById('rfq-copy').addEventListener('click', function(){
     var text = document.getElementById('rfq-text').textContent;
     var msg = document.getElementById('rfq-msg');
