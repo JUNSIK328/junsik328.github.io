@@ -352,7 +352,7 @@
       id:'fridge', no:'01', emoji:'🧊',
       name:'업소용 테이블냉장고', tag:'1200 · 1500 · 1800',
       desc:'업소 주방에서 교체 주기가 가장 짧은 품목입니다. 같은 1500이라도 냉각방식·재질·반입 조건에서 30만 원 넘게 벌어집니다.',
-      qty:'1대',
+      qty:'1대', ph:'예: 1,260,000',
       fields:[
         {key:'size', label:'규격', help:'작업대 폭(W) 기준', opts:[['1200','1200'],['1500','1500'],['1800','1800']], def:'1500'},
         {key:'cool', label:'냉각방식', help:'직냉은 성에·결로, 간냉은 건조 수축 주의', opts:[['direct','직냉식'],['indirect','간냉식']], def:'indirect'},
@@ -386,7 +386,7 @@
       id:'dishwasher', no:'02', emoji:'🍽️',
       name:'업소용 도어형 식기세척기', tag:'보급형 · 중형 · 대형/부스터',
       desc:'사양(보급형/중형/대형)에서 가격이 5배 이상 벌어집니다. 부스터·철거·세제 약정이 견적서에서 가장 많이 새는 부분입니다.',
-      qty:'1대',
+      qty:'1대', ph:'예: 1,980,000',
       fields:[
         {key:'grade', label:'급수·사양', help:'하루 식기량으로 고르세요', opts:[['basic','일반 보급형 도어식'],['mid','중형 회전·고정형'],['large','대형·온수 부스터 포함']], def:'basic'},
         {key:'power', label:'전기', help:'배전반 여유를 먼저 확인', opts:[['220','단상 220V'],['380','삼상 380V']], def:'220'},
@@ -419,7 +419,7 @@
       name:'니트릴 위생장갑', tag:'100매 × 10박스 = 1,000매',
       desc:'주방 소모품 중 단가 차이가 조용히 쌓이는 품목입니다. 두께(mil)와 실제 입수가 가격을 가릅니다.',
       qty:'100매 × 10박스 = 1,000매',
-      unitCount:1000,
+      unitCount:1000, ph:'예: 118,000', extraLabel:'배송비 등 별도 청구 (선택)',
       fields:[
         {key:'grade', label:'두께·용도', help:'조리·세척은 헤비급이 오래 갑니다', opts:[['light','일반 라이트'],['heavy','두꺼운 블랙·헤비']], def:'light'},
         {key:'powder', label:'파우더', help:'식품 취급은 파우더프리 권장', opts:[['free','파우더프리'],['powder','파우더 포함']], def:'free'}
@@ -447,7 +447,7 @@
       id:'detergent', no:'04', emoji:'🧴',
       name:'식기세척기 세제·린스', tag:'18.75L 1말',
       desc:'업소용 세척기는 세제·린스가 매달 나갑니다. 1말 단가와 희석형 여부로 월 비용이 달라집니다.',
-      qty:'18.75L × 1말',
+      qty:'18.75L × 1말', ph:'예: 19,000', extraLabel:'배송비 등 별도 청구 (선택)',
       fields:[
         {key:'kind', label:'종류', help:'기기 사양과 맞춰야 합니다', opts:[['wash','세제'],['rinse','린스'],['neutral','중성']], def:'wash'}
       ],
@@ -538,12 +538,12 @@
           fields +
           '<div class="quote">' +
             '<label for="price-' + item.id + '">받은 견적가</label>' +
-            '<div class="input-row"><div class="input-wrap"><input id="price-' + item.id + '" data-num="1" inputmode="numeric" autocomplete="off" placeholder="예: 1,260,000"><span class="suffix">원</span></div></div>' +
+            '<div class="input-row"><div class="input-wrap"><input id="price-' + item.id + '" data-num="1" inputmode="numeric" autocomplete="off" placeholder="' + (item.ph || '예: 1,260,000') + '"><span class="suffix">원</span></div></div>' +
             '<div class="seg" role="radiogroup" aria-label="부가세 포함 여부">' +
               '<label><input type="radio" name="' + item.id + '-vat" value="in" checked><span>부가세 포함</span></label>' +
               '<label><input type="radio" name="' + item.id + '-vat" value="out"><span>부가세 별도</span></label>' +
             '</div>' +
-            '<label class="sub-label" for="extra-' + item.id + '">별도 청구액 <small>화물·철거·설치비 등 알고 있으면 (선택)</small></label>' +
+            '<label class="sub-label" for="extra-' + item.id + '">별도 청구액 <small>' + (item.extraLabel || '화물·철거·설치비 등 알고 있으면 (선택)') + '</small></label>' +
             '<div class="input-wrap"><input id="extra-' + item.id + '" data-num="1" inputmode="numeric" autocomplete="off" placeholder="예: 60,000"><span class="suffix">원</span></div>' +
           '</div>' +
           '<button type="button" class="btn-primary" data-act="diagnose">견적 진단하기</button>' +
