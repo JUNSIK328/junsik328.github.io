@@ -1,19 +1,21 @@
 # junsik328.github.io
 
 `https://junsik328.github.io/` 루트 허브. 네이버 서치어드바이저·구글 서치콘솔 등록의 기준이 되는
-대표 주소이고, 아래 두 사이트로 연결합니다.
+대표 주소이고, 아래 세 사이트로 연결합니다.
 
 | 경로 | 사이트 | 내용 |
 |---|---|---|
 | `/living-picks/` | 자취픽 | 원룸·고시원 자취생 정리수납·소형가전·청소템 비교 |
 | `/smart-calc-kr/` | 스마트 계산기 | 연봉 실수령액·월세 세액공제·전세 vs 월세·적금 예금 계산기 |
+| `/cost-radar/` | 사장님 원가방어소 | 업소용 장비·소모품 견적 진단 + 표준 견적요청서(RFQ) 생성 |
 
 ## 파일
 
 ```
-index.html     루트 허브 (두 사이트 카드, 구조화 데이터 JSON-LD 포함)
+index.html     루트 허브 (세 사이트 카드, 구조화 데이터 JSON-LD 포함)
 robots.txt     전체 허용 + Yeti(네이버)·Daumoa(다음) 명시 + sitemap 위치
-sitemap.xml    루트 + /living-picks/ + /smart-calc-kr/
+sitemap.xml    루트 + /living-picks/ + /smart-calc-kr/ + /cost-radar/
+cost-radar/    사장님 원가방어소 (단일 HTML, 외부 라이브러리 없음)
 ```
 
 ## 배포

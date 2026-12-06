@@ -57,6 +57,13 @@
           "name": "스마트 계산기 — 직장인·자취생 필수 계산기 4종",
           "description": "연봉 실수령액, 월세 세액공제 vs 현금영수증, 전세 vs 월세, 적금·예금 만기 수령액을 계산합니다.",
           "url": "https://junsik328.github.io/smart-calc-kr/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "사장님 원가방어소 — 업소용 장비·소모품 견적 진단기",
+          "description": "테이블냉장고·도어형 식기세척기·니트릴 장갑·세제 견적을 현장 조건별 적정 시세와 비교하고 표준 견적요청서(RFQ)를 자동 생성합니다.",
+          "url": "https://junsik328.github.io/cost-radar/"
         }
       ]
     }
@@ -99,6 +106,7 @@
     transition:transform .16s ease, border-color .16s ease;
   }
   a.card:hover,a.card:focus-visible{transform:translateY(-2px); border-color:var(--accent)}
+  a.card.wide{grid-column:1/-1}
   .card .emoji{font-size:24px; line-height:1}
   .card h3{margin:0; font-size:19px; letter-spacing:-.01em}
   .card p{margin:0; font-size:14.5px; color:var(--muted)}
@@ -114,8 +122,8 @@
 <div class="wrap">
   <header>
     <p class="mark">junsik328.github.io</p>
-    <h1>혼자 사는 생활에<br>바로 쓰는 도구 두 가지</h1>
-    <p class="lead"><strong>살 것</strong>을 고를 때는 자취픽, <strong>돈</strong>을 계산할 때는 스마트 계산기. 회원가입 없이 브라우저에서 바로 씁니다.</p>
+    <h1>생활에 바로 쓰는<br>도구 세 가지</h1>
+    <p class="lead"><strong>살 것</strong>을 고를 때는 자취픽, <strong>돈</strong>을 계산할 때는 스마트 계산기, <strong>가게 물건</strong>을 살 때는 원가방어소. 회원가입 없이 브라우저에서 바로 씁니다.</p>
   </header>
 
   <hr>
@@ -138,6 +146,14 @@
         <div class="tags"><span>실수령액</span><span>세액공제</span><span>전세 vs 월세</span><span>적금·예금</span></div>
         <span class="go">계산기 열기 →</span>
       </a>
+
+      <a class="card wide" href="/cost-radar/">
+        <span class="emoji" aria-hidden="true">🧾</span>
+        <h3>사장님 원가방어소</h3>
+        <p>업소용 테이블냉장고·도어형 식기세척기·니트릴 장갑·세제 견적을 현장 조건(치수·냉각방식·재질·전기·철거)별 적정 시세와 비교해 거품과 놓치기 쉬운 함정을 짚어 줍니다. 진단한 조건은 표준 견적요청서(RFQ)로 자동 정리됩니다.</p>
+        <div class="tags"><span>견적 진단</span><span>업소용 장비</span><span>소모품 시세</span><span>RFQ 자동 생성</span></div>
+        <span class="go">견적 진단기 열기 →</span>
+      </a>
     </div>
   </section>
 
@@ -145,13 +161,13 @@
 
   <section aria-labelledby="about">
     <h2 id="about">운영</h2>
-    <p class="note">두 사이트 모두 개인이 직접 운영하는 무료 도구입니다. 광고·제휴 링크가 포함될 수 있으며,
+    <p class="note">세 사이트 모두 개인이 직접 운영하는 무료 도구입니다. 광고·제휴 링크가 포함될 수 있으며,
       계산 결과와 비교 내용은 참고용입니다. 계약·세무처럼 중요한 결정은 공식 기관 안내를 함께 확인하세요.</p>
   </section>
 
   <footer>
     <span>© 2026 생활 도구함</span>
-    <span><a href="/living-picks/">자취픽</a> · <a href="/smart-calc-kr/">스마트 계산기</a> · <a href="/sitemap.xml">sitemap</a></span>
+    <span><a href="/living-picks/">자취픽</a> · <a href="/smart-calc-kr/">스마트 계산기</a> · <a href="/cost-radar/">원가방어소</a> · <a href="/sitemap.xml">sitemap</a></span>
   </footer>
 </div>
 </body>

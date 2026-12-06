@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사장님 원가방어소 — AI 구매팀장 견적 진단기</title>
+<meta name="description" content="업소용 테이블냉장고·도어형 식기세척기·니트릴 위생장갑·식기세척기 세제 견적을 현장 조건별 적정 시세와 비교해 거품과 함정을 짚어 주는 무료 도구. 조건을 고르면 표준 견적요청서(RFQ)까지 자동으로 만들어집니다.">
+<meta name="keywords" content="업소용 냉장고 견적, 테이블냉장고 가격, 업소용 식기세척기 가격, 니트릴 장갑 단가, 식기세척기 세제 18.75L, 견적서 양식, 견적 요청서">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://junsik328.github.io/cost-radar/">
+<meta name="author" content="김준식">
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1214" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="사장님 원가방어소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="사장님 원가방어소 — AI 구매팀장 견적 진단기">
+<meta property="og:description" content="같은 냉장고, 같은 세척기라도 조건에서 30만 원이 갈립니다. 현장 변수를 먼저 체크하고 적정 시세·견적 함정·대체 견적요청서까지 한 번에.">
+<meta property="og:url" content="https://junsik328.github.io/cost-radar/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="사장님 원가방어소 — AI 구매팀장 견적 진단기">
+<meta name="twitter:description" content="업소용 장비·소모품 견적을 현장 조건별 적정 시세와 비교하고, 표준 견적요청서까지 자동 생성.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "사장님 원가방어소 — AI 구매팀장 견적 진단기",
+  "url": "https://junsik328.github.io/cost-radar/",
+  "inLanguage": "ko-KR",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "업소용 테이블냉장고·도어형 식기세척기·니트릴 위생장갑·식기세척기 세제의 견적을 현장 조건별 적정 시세와 비교하고, 표준 견적요청서(RFQ)를 자동 생성하는 무료 도구.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Person", "name": "김준식" }
+}
+</script>
+<style>
+  :root{
+    --bg:#f7f5ef; --fg:#15181a; --muted:#5f686d; --faint:#8a9196;
+    --card:#ffffff; --line:#e3e0d6; --line-strong:#cfcabc;
+    --ink:#101416; --accent:#1c6b4d; --accent-soft:#e8f2ec; --accent-ink:#14533c;
+    --warn:#a2570b; --warn-soft:#fbf0e2; --danger:#b1251a; --danger-soft:#fbeae8;
+    --info:#245a8c; --info-soft:#e9f0f8;
+    --shadow:0 1px 2px rgba(18,20,22,.04), 0 10px 30px rgba(18,20,22,.06);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1214; --fg:#eef0ee; --muted:#a2aaae; --faint:#7d858a;
+      --card:#171b1e; --line:#272d31; --line-strong:#3a4247;
+      --ink:#0a0d0e; --accent:#6ed6a5; --accent-soft:#14251d; --accent-ink:#8ee6ba;
+      --warn:#e6a45c; --warn-soft:#2a2015; --danger:#f08a80; --danger-soft:#2a1917;
+      --info:#8cb8e6; --info-soft:#16212c;
+      --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--fg); line-height:1.65;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%; max-width:1040px; margin:0 auto; padding:0 20px}
+  h1,h2,h3,h4{margin:0; letter-spacing:-.02em; line-height:1.28}
+  p{margin:0}
+  a{color:inherit}
+  button{font:inherit; color:inherit; cursor:pointer}
+  input{font:inherit; color:inherit}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+
+  /* ---------- hero ---------- */
+  .hero{background:var(--ink); color:#f4f2ea; padding:34px 0 30px}
+  @media (prefers-color-scheme: dark){ .hero{background:#0a0d0e; border-bottom:1px solid var(--line)} }
+  .hero .mark{font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:#9aa29f; margin:0 0 18px}
+  .hero .brand{display:flex; align-items:center; gap:10px; margin:0 0 10px}
+  .hero h1{font-size:clamp(27px,6.4vw,40px); font-weight:800; letter-spacing:-.035em}
+  .hero .ai{font-size:clamp(13px,2.6vw,15px); color:#9fd9bd; font-weight:600; letter-spacing:.02em; margin:0 0 16px}
+  .hero .lead{font-size:clamp(14.5px,2.5vw,16.5px); color:#d5d8d4; max-width:52ch}
+  .hero .lead strong{color:#fff; font-weight:700}
+  .hero .stats{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .hero .stats span{font-size:12.5px; color:#cfd4d0; border:1px solid #333b3f; border-radius:999px; padding:4px 11px}
+
+  /* ---------- tabs ---------- */
+  .tabbar{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line)}
+  .tabs{display:flex; gap:6px; overflow-x:auto; padding:9px 20px; scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{
+    flex:0 0 auto; display:flex; align-items:center; gap:7px; background:transparent; border:1px solid transparent;
+    padding:8px 13px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--muted); white-space:nowrap
+  }
+  .tabs button .n{font-size:11px; font-weight:700; color:var(--faint); font-variant-numeric:tabular-nums}
+  .tabs button[aria-selected="true"]{background:var(--card); border-color:var(--line-strong); color:var(--fg); box-shadow:var(--shadow)}
+  .tabs button[aria-selected="true"] .n{color:var(--accent)}
+
+  main{padding:26px 0 8px}
+  .panel{display:none; animation:fade .22s ease}
+  .panel.on{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+  .p-head{display:flex; gap:14px; align-items:flex-start; margin:0 0 20px}
+  .p-no{
+    flex:0 0 auto; width:42px; height:42px; border-radius:12px; background:var(--ink); color:#f4f2ea;
+    display:grid; place-items:center; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em
+  }
+  @media (prefers-color-scheme: dark){ .p-no{background:var(--accent-soft); color:var(--accent-ink)} }
+  .p-head h2{font-size:clamp(19px,4.4vw,25px); font-weight:800}
+  .p-head .tag{display:inline-block; margin-left:8px; font-size:11.5px; font-weight:600; letter-spacing:0; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 9px; vertical-align:2px}
+  .p-head .desc{font-size:14px; color:var(--muted); margin-top:7px; max-width:62ch}
+
+  .p-body{display:grid; gap:18px; align-items:start}
+  @media (min-width:900px){ .p-body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)} }
+
+  /* ---------- form ---------- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .p-form{padding:20px}
+  .field{border:0; margin:0 0 18px; padding:0; min-width:0}
+  .field legend{padding:0; font-size:13.5px; font-weight:700; margin-bottom:9px; display:block}
+  .field legend small{font-weight:500; color:var(--muted); font-size:12px; margin-left:6px; letter-spacing:0}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{position:relative; display:inline-flex}
+  .chip input{position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .chip span{
+    display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border:1px solid var(--line-strong);
+    border-radius:10px; font-size:13.5px; background:var(--card); color:var(--fg); transition:border-color .12s, background .12s
+  }
+  .chip input:checked + span{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:700}
+  .chip input:focus-visible + span{outline:2px solid var(--accent); outline-offset:2px}
+
+  .quote{border-top:1px dashed var(--line-strong); padding-top:18px; margin-top:2px}
+  .quote > label{display:block; font-size:13.5px; font-weight:700; margin-bottom:7px}
+  .input-row{display:flex; align-items:center; gap:8px}
+  .input-wrap{flex:1 1 auto; display:flex; align-items:center; background:var(--bg); border:1px solid var(--line-strong); border-radius:11px; padding:0 12px; min-width:0}
+  .input-wrap:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .input-wrap input{flex:1 1 auto; min-width:0; border:0; background:transparent; padding:11px 0; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.01em}
+  .input-wrap input::placeholder{font-weight:500; color:var(--faint); letter-spacing:0}
+  .input-wrap input:focus{outline:none}
+  .input-wrap .suffix{color:var(--muted); font-size:13px; font-weight:600; padding-left:4px}
+  .seg{display:inline-flex; border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--bg); margin-top:9px}
+  .seg label{position:relative}
+  .seg input{position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+  .seg span{display:block; padding:7px 12px; font-size:12.5px; color:var(--muted)}
+  .seg input:checked + span{background:var(--ink); color:#fff; font-weight:700}
+  @media (prefers-color-scheme: dark){ .seg input:checked + span{background:var(--accent-soft); color:var(--accent-ink)} }
+  .sub-label{display:block; font-size:12.5px; color:var(--muted); margin:14px 0 6px}
+  .sub-label small{color:var(--faint)}
+
+  .btn-primary{
+    width:100%; margin-top:18px; padding:13px 16px; border:0; border-radius:12px; background:var(--accent);
+    color:#fff; font-size:15px; font-weight:800; letter-spacing:.01em; transition:filter .15s, transform .1s
+  }
+  @media (prefers-color-scheme: dark){ .btn-primary{background:var(--accent); color:#0b1410} }
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-primary:active{transform:translateY(1px)}
+
+  /* ---------- result ---------- */
+  .p-result{padding:20px; min-height:220px}
+  .empty{display:flex; flex-direction:column; gap:12px; color:var(--muted)}
+  .empty .hint{display:flex; gap:10px; align-items:flex-start; font-size:13.5px}
+  .empty .hint .ico{font-size:17px; line-height:1.3}
+  .range-preview{border:1px solid var(--line); border-radius:12px; padding:14px 15px; background:var(--bg)}
+  .range-preview .lbl{font-size:12px; color:var(--muted); letter-spacing:.02em}
+  .range-preview .val{font-size:clamp(19px,4.6vw,23px); font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin-top:3px}
+  .range-preview .val em{font-style:normal; font-size:13px; font-weight:600; color:var(--muted); margin-left:2px}
+  .range-preview .note{font-size:12px; color:var(--faint); margin-top:5px}
+
+  .verdict{border-radius:12px; padding:14px 16px; border:1px solid; margin-bottom:16px}
+  .verdict .badge{display:inline-block; font-size:11px; font-weight:800; letter-spacing:.06em; padding:2px 8px; border-radius:999px; margin-bottom:7px}
+  .verdict h3{font-size:clamp(17px,3.8vw,20px); font-weight:800}
+  .verdict p{font-size:13px; margin-top:5px}
+  .v-ok{background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 35%, transparent); color:var(--accent-ink)}
+  .v-ok .badge{background:var(--accent); color:#fff}
+  .v-warn{background:var(--warn-soft); border-color:color-mix(in srgb, var(--warn) 35%, transparent); color:var(--warn)}
+  .v-warn .badge{background:var(--warn); color:#fff}
+  .v-danger{background:var(--danger-soft); border-color:color-mix(in srgb, var(--danger) 35%, transparent); color:var(--danger)}
+  .v-danger .badge{background:var(--danger); color:#fff}
+  .v-info{background:var(--info-soft); border-color:color-mix(in srgb, var(--info) 35%, transparent); color:var(--info)}
+  .v-info .badge{background:var(--info); color:#fff}
+  .verdict p{color:inherit; opacity:.88}
+
+  .figures{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:12px}
+  @media (min-width:520px){ .figures{grid-template-columns:1fr 1fr} }
+  .f-cell{background:var(--card); padding:13px 15px}
+  .f-cell > span{display:block; font-size:12px; color:var(--muted)}
+  .f-cell strong{display:block; font-size:clamp(17px,3.9vw,21px); font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin-top:3px}
+  .f-cell strong em{font-style:normal; font-size:12.5px; font-weight:600; color:var(--muted); margin-left:2px}
+  .f-cell small{display:block; font-size:11.5px; color:var(--faint); margin-top:3px; line-height:1.5}
+  .f-cell.save strong{color:var(--danger)}
+  .f-cell.ok strong{color:var(--accent-ink)}
+
+  .basis{font-size:11.5px; color:var(--faint); line-height:1.6; margin-bottom:16px}
+  .cond-line{font-size:12.5px; color:var(--muted); margin-bottom:14px}
+  .cond-line b{color:var(--fg); font-weight:700}
+
+  .alerts{list-style:none; margin:0 0 16px; padding:0; display:grid; gap:7px}
+  .alerts li{font-size:12.5px; line-height:1.6; padding:9px 11px 9px 30px; position:relative; border-radius:9px; background:var(--warn-soft); color:var(--warn)}
+  .alerts li::before{content:"!"; position:absolute; left:11px; top:9px; width:14px; height:14px; border-radius:50%; background:var(--warn); color:#fff; font-size:10px; font-weight:800; display:grid; place-items:center; margin-top:2px}
+
+  .traps-h{font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 9px}
+  .traps{list-style:none; counter-reset:t; margin:0 0 16px; padding:0; display:grid; gap:9px}
+  .traps li{counter-increment:t; position:relative; padding-left:26px; font-size:12.5px; line-height:1.6}
+  .traps li::before{content:counter(t); position:absolute; left:0; top:1px; width:18px; height:18px; border-radius:6px; border:1px solid var(--line-strong); color:var(--muted); font-size:10.5px; font-weight:800; display:grid; place-items:center; font-variant-numeric:tabular-nums}
+  .traps li strong{display:block; font-weight:700; color:var(--fg); font-size:13px}
+  .traps li span{color:var(--muted)}
+
+  .price-alt{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px dashed var(--line-strong); border-radius:12px; margin-bottom:10px; flex-wrap:wrap}
+  .price-alt .txt{font-size:12.5px; color:var(--muted)}
+  .price-alt .txt b{display:block; color:var(--fg); font-size:13px}
+  .btn-alt{display:inline-flex; align-items:center; gap:6px; padding:9px 13px; border-radius:10px; background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; text-decoration:none; white-space:nowrap}
+  @media (prefers-color-scheme: dark){ .btn-alt{background:var(--accent-soft); color:var(--accent-ink)} }
+  .btn-ghost{width:100%; padding:11px 14px; border:1px solid var(--line-strong); background:transparent; border-radius:11px; font-size:13px; font-weight:700; color:var(--fg)}
+  .btn-ghost:hover{background:var(--bg)}
+  .result-note{font-size:11.5px; color:var(--faint); margin-top:10px; line-height:1.6}
+
+  /* ---------- rfq ---------- */
+  .rfq{margin:30px 0 0; padding:22px; scroll-margin-top:64px}
+  .rfq .kicker{font-size:11.5px; font-weight:800; letter-spacing:.14em; color:var(--accent); text-transform:uppercase; margin-bottom:8px}
+  .rfq h2{font-size:clamp(19px,4.2vw,24px); font-weight:800}
+  .rfq .lead{font-size:13.5px; color:var(--muted); margin-top:7px; max-width:64ch}
+  .rfq-form{display:grid; gap:12px; margin-top:18px}
+  @media (min-width:720px){ .rfq-form{grid-template-columns:1fr 1fr} }
+  .rfq-form .full{grid-column:1/-1}
+  .f-label{display:block; font-size:12.5px; font-weight:700; margin-bottom:6px}
+  .f-label small{font-weight:500; color:var(--faint); margin-left:4px}
+  .rfq-form input, .rfq-form select{
+    width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:10px; background:var(--bg); font-size:14px
+  }
+  .rfq-form input:focus, .rfq-form select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .rfq-out{margin-top:16px; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .rfq-out[hidden]{display:none}
+  .rfq-out pre{
+    margin:0; padding:16px; background:var(--bg); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:12px; line-height:1.7; white-space:pre-wrap; word-break:break-word; max-height:340px; overflow:auto; color:var(--fg)
+  }
+  .rfq-actions{display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); flex-wrap:wrap; background:var(--card)}
+  .rfq-actions button, .rfq-actions a{
+    flex:1 1 150px; text-align:center; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none;
+    border:1px solid var(--line-strong); background:var(--card); color:var(--fg)
+  }
+  .rfq-actions .primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  @media (prefers-color-scheme: dark){ .rfq-actions .primary{color:#0b1410} }
+  .rfq-msg{font-size:12px; color:var(--accent-ink); margin-top:8px; min-height:1em}
+
+  /* ---------- guide ---------- */
+  .guide{margin:26px 0 0; padding:22px; font-size:13px; color:var(--muted)}
+  .guide h2{font-size:14px; font-weight:800; color:var(--fg); margin-bottom:8px}
+  .guide p + p{margin-top:8px}
+  .guide ul{margin:8px 0 0; padding-left:18px}
+  .guide li{margin-top:4px}
+
+  footer{padding:30px 0 50px; font-size:12px; color:var(--faint)}
+  footer .row{display:flex; flex-wrap:wrap; gap:6px 16px; justify-content:space-between; padding-top:18px; border-top:1px solid var(--line)}
+  footer a{color:inherit}
+
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="mark">원가방어소 · 견적 진단 v0.1</p>
+    <div class="brand"><h1>사장님 원가방어소</h1></div>
+    <p class="ai">AI 구매팀장 견적 진단기</p>
+    <p class="lead">같은 냉장고, 같은 세척기라도 <strong>현장 조건</strong>에서 견적이 갈립니다. 최저가만 비교하지 말고, 치수·냉각방식·재질·전기·철거 조건을 먼저 체크한 뒤 적정 시세와 견적 함정을 확인하세요.</p>
+    <div class="stats">
+      <span>품목 4종</span><span>현장 변수 13개</span><span>견적 함정 체크</span><span>RFQ 자동 생성</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="품목 선택">
+  <div class="wrap" style="padding:0">
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="panels"></div>
+
+  <section class="rfq card" id="rfq" aria-labelledby="rfq-h">
+    <p class="kicker">Track B</p>
+    <h2 id="rfq-h">더 싼 업체 연결받기</h2>
+    <p class="lead">진단한 조건을 그대로 표준 견적요청서(RFQ)로 정리합니다. 같은 조건으로 여러 업체에 돌리면, 조건을 빼고 부른 업체와 같은 잣대로 가격을 비교할 수 있습니다.</p>
+    <div class="rfq-form" id="rfq-form">
+      <div class="full">
+        <label class="f-label" for="rfq-item">품목</label>
+        <select id="rfq-item"></select>
+      </div>
+      <div>
+        <label class="f-label" for="rfq-region">납품 지역 <small>필수에 가깝습니다</small></label>
+        <input id="rfq-region" type="text" placeholder="예: 서울 광진구" autocomplete="address-level2">
+      </div>
+      <div>
+        <label class="f-label" for="rfq-shop">상호 <small>선택</small></label>
+        <input id="rfq-shop" type="text" placeholder="예: ○○식당" autocomplete="organization">
+      </div>
+      <div>
+        <label class="f-label" for="rfq-budget">희망 예산 <small>선택</small></label>
+        <input id="rfq-budget" type="text" inputmode="numeric" placeholder="예: 1,200,000" autocomplete="off">
+      </div>
+      <div>
+        <label class="f-label" for="rfq-contact">연락처 <small>회신 받을 번호</small></label>
+        <input id="rfq-contact" type="tel" placeholder="예: 010-0000-0000" autocomplete="tel">
+      </div>
+      <div class="full">
+        <button type="button" class="btn-primary" id="rfq-build" style="margin-top:4px">견적 요청서 생성</button>
+        <p class="rfq-msg" id="rfq-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="rfq-out" id="rfq-out" hidden>
+      <pre id="rfq-text"></pre>
+      <div class="rfq-actions">
+        <button type="button" id="rfq-copy">클립보드 복사</button>
+        <a id="rfq-mail" href="#" class="primary">메일로 보내기</a>
+        <a id="rfq-sms" href="#">문자로 보내기</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide card" aria-labelledby="guide-h">
+    <h2 id="guide-h">진단 기준과 한계</h2>
+    <p>적정 시세는 업소용 주방기기·소모품의 온라인 최저가와 오프라인 납품가를 함께 본 <strong>2026년 12월 기준 추정 범위</strong>입니다. 부가세를 포함한 실지출 기준으로 계산합니다.</p>
+    <ul>
+      <li>지역·납기·재고·수량(2대 이상)·계단 반입 여부에 따라 실제 견적은 달라집니다.</li>
+      <li>브랜드(국산 대기업 vs 중소 조립)에 따라 같은 사양에서도 차이가 납니다. 브랜드가 정해졌다면 그 기준으로 다시 비교하세요.</li>
+      <li>이 도구는 특정 업체와 무관한 참고 도구이며, 계약 전 견적서 원문의 포함 범위를 반드시 확인해야 합니다.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="row">
+      <span>© 2026 사장님 원가방어소 · 참고용 도구</span>
+      <span><a href="/">생활 도구함</a> · <a href="/sitemap.xml">sitemap</a></span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var won = function(n){ return Math.round(n).toLocaleString('ko-KR'); };
+  var man = function(n){ var m = n/10000; var r = m >= 100 ? Math.round(m) : Math.round(m*10)/10; return r + '만'; };
+  var digits = function(v){ return parseInt(String(v).replace(/[^0-9]/g,''), 10) || 0; };
+
+  /* ---------------------------------------------------------------------
+     품목 정의 — 가격 범위는 모두 "부가세 포함 실지출" 기준
+     --------------------------------------------------------------------- */
+  var ITEMS = [
+    {
+      id:'fridge', no:'01', emoji:'🧊',
+      name:'업소용 테이블냉장고', tag:'1200 · 1500 · 1800',
+      desc:'업소 주방에서 교체 주기가 가장 짧은 품목입니다. 같은 1500이라도 냉각방식·재질·반입 조건에서 30만 원 넘게 벌어집니다.',
+      qty:'1대',
+      fields:[
+        {key:'size', label:'규격', help:'작업대 폭(W) 기준', opts:[['1200','1200'],['1500','1500'],['1800','1800']], def:'1500'},
+        {key:'cool', label:'냉각방식', help:'직냉은 성에·결로, 간냉은 건조 수축 주의', opts:[['direct','직냉식'],['indirect','간냉식']], def:'indirect'},
+        {key:'mat', label:'외장재질', help:'스텐은 두께(T)까지 확인', opts:[['metal','메탈·칼라강판'],['sus','올스텐 SUS304']], def:'metal'},
+        {key:'deliver', label:'배송·설치', help:'엘리베이터·문 폭·계단 여유 확인', opts:[['curb','1층 하차 착불'],['inside','실내 반입·설치·폐기 포함']], def:'curb'}
+      ],
+      price:function(s){
+        var lo = 1150000, hi = 1220000, adj = [];
+        if (s.size === '1200') { lo -= 150000; hi -= 150000; adj.push('규격 1200 −15만'); }
+        if (s.size === '1800') { lo += 200000; hi += 200000; adj.push('규격 1800 +20만'); }
+        if (s.cool === 'direct') { lo -= 150000; hi -= 150000; adj.push('직냉식 −15만'); }
+        if (s.mat === 'sus') { lo += 180000; hi += 180000; adj.push('올스텐 SUS304 +18만'); }
+        if (s.deliver === 'inside') { lo += 100000; hi += 150000; adj.push('실내 반입·설치·폐기 +10~15만'); }
+        return { lo:lo, hi:hi, base:'1500·간냉·메탈·1층 하차 115~122만', adj:adj };
+      },
+      alerts:function(s){
+        var a = [];
+        if (s.deliver === 'curb') a.push('1층 하차 착불은 화물비가 따로 붙습니다. 실제 화물비를 아래 “별도 청구액”에 넣어야 총지출과 비교됩니다.');
+        if (s.mat === 'sus') a.push('올스텐은 외장만인지 내부 바닥까지인지, SUS304 두께(보통 0.6~0.8T)를 견적서에 적어 달라고 하세요.');
+        if (s.cool === 'direct') a.push('직냉식은 성에 제거 주기와 문 패킹(개스킷) 교체 단가를 함께 물어보면 유지비가 보입니다.');
+        return a;
+      },
+      traps:[
+        ['부가세 10% 별도','“115만 원(VAT 별도)”로 부르고 세금계산서에서 126만 원이 되는 경우가 가장 흔합니다. 총액 기준으로 다시 확인하세요.'],
+        ['화물 용달 착불','장비값에 운송비가 빠져 있고 도착 후 착불로 5~8만 원대를 따로 내는 구조입니다. 설치까지 포함인지 물어보세요.'],
+        ['좌기계·우기계 표기','압축기 위치에 따라 좌·우기계가 나뉩니다. 주방 동선과 문 열림 방향이 안 맞으면 반품·교환 비용이 발생합니다.'],
+        ['무상 A/S 1년 조건','“1년 무상”이 출장비 포함인지, 압축기만인지 확인하세요. 상업용은 1년 뒤 출장비가 건당 붙습니다.']
+      ]
+    },
+    {
+      id:'dishwasher', no:'02', emoji:'🍽️',
+      name:'업소용 도어형 식기세척기', tag:'보급형 · 중형 · 대형/부스터',
+      desc:'사양(보급형/중형/대형)에서 가격이 5배 이상 벌어집니다. 부스터·철거·세제 약정이 견적서에서 가장 많이 새는 부분입니다.',
+      qty:'1대',
+      fields:[
+        {key:'grade', label:'급수·사양', help:'하루 식기량으로 고르세요', opts:[['basic','일반 보급형 도어식'],['mid','중형 회전·고정형'],['large','대형·온수 부스터 포함']], def:'basic'},
+        {key:'power', label:'전기', help:'배전반 여유를 먼저 확인', opts:[['220','단상 220V'],['380','삼상 380V']], def:'220'},
+        {key:'install', label:'설치·철거', help:'기존 장비 처리 포함 여부', opts:[['self','자가·기본설치'],['replace','기존장비 철거+배관 포함']], def:'self'},
+        {key:'soap', label:'세제공급기', help:'무상임대는 세제 단가로 회수됩니다', opts:[['sep','별도 구매'],['rent','무상임대 약정']], def:'sep'}
+      ],
+      price:function(s){
+        var base = { basic:[1450000,2000000], mid:[2350000,3300000], large:[9900000,12000000] }[s.grade];
+        var lo = base[0], hi = base[1], adj = [];
+        if (s.install === 'replace') { lo += 200000; hi += 400000; adj.push('철거·배관 +20~40만'); }
+        return { lo:lo, hi:hi, base:{basic:'보급형 145~200만', mid:'중형 235~330만', large:'대형·부스터 990~1,200만'}[s.grade], adj:adj };
+      },
+      alerts:function(s){
+        var a = [];
+        if (s.grade === 'large') a.push('대형·부스터 모델은 온수 인입·급배수·전기 용량 공사가 별도인 경우가 많습니다. “부스터 포함”이 장비 내장인지 공사까지인지 확인하세요.');
+        if (s.power === '380') a.push('삼상 380V는 배전반 용량과 간선 공사비가 따로 붙을 수 있습니다. 전기공사 포함 여부를 견적서에 명시하세요.');
+        if (s.power === '220') a.push('단상 220V는 전용 회로(차단기)가 필요합니다. 다른 기기와 콘센트를 공유하면 과부하가 납니다.');
+        if (s.soap === 'rent') a.push('세제공급기 무상임대는 보통 세제를 1~3년 의무 구매하는 조건입니다. 월 세제비로 환산해 장비값 절감분과 비교하세요.');
+        return a;
+      },
+      traps:[
+        ['부스터 별도 청구','본체 값만 제시하고 온수 부스터를 옵션으로 붙여 100만 원 이상 추가하는 구조가 흔합니다. “부스터 포함 총액”으로 받으세요.'],
+        ['철거·폐기비','기존 장비 철거, 폐기(대형 폐가전), 배관·호스 교체가 별도입니다. 철거 포함 견적과 비교해야 공정합니다.'],
+        ['세제 의무 약정','세제공급기 무상임대는 세제 단가를 시중가보다 높게 묶는 조건이 붙습니다. 최소 구매 기간과 1말 단가를 적어 달라고 하세요.'],
+        ['단상·삼상 표기','같은 모델명도 220V/380V 사양이 다릅니다. 현장 배전반 사진을 보내고 가능 사양을 확정한 뒤 발주하세요.']
+      ]
+    },
+    {
+      id:'gloves', no:'03', emoji:'🧤',
+      name:'니트릴 위생장갑', tag:'100매 × 10박스 = 1,000매',
+      desc:'주방 소모품 중 단가 차이가 조용히 쌓이는 품목입니다. 두께(mil)와 실제 입수가 가격을 가릅니다.',
+      qty:'100매 × 10박스 = 1,000매',
+      unitCount:1000,
+      fields:[
+        {key:'grade', label:'두께·용도', help:'조리·세척은 헤비급이 오래 갑니다', opts:[['light','일반 라이트'],['heavy','두꺼운 블랙·헤비']], def:'light'},
+        {key:'powder', label:'파우더', help:'식품 취급은 파우더프리 권장', opts:[['free','파우더프리'],['powder','파우더 포함']], def:'free'}
+      ],
+      price:function(s){
+        var lo = 103000, hi = 132000, adj = [];
+        if (s.grade === 'heavy') { lo += 15000; hi += 25000; adj.push('헤비급 +1.5~2.5만'); }
+        return { lo:lo, hi:hi, base:'일반 라이트 103,000~132,000원', adj:adj };
+      },
+      alerts:function(s){
+        var a = [];
+        a.push('“100매” 표기가 실제 90~95매인 경우가 있습니다. 박스 중량(g)과 매수를 함께 확인하세요.');
+        if (s.powder === 'powder') a.push('파우더 포함 장갑은 식품에 분말이 묻을 수 있습니다. 조리·서빙용은 파우더프리로 받으세요.');
+        return a;
+      },
+      traps:[
+        ['100매 표기 vs 실제 매수','박스에 100매라고 써 있어도 실중량이 적은 제품이 있습니다. 10박스 총중량을 확인하세요.'],
+        ['두께(mil) 생략','3.5mil과 5mil은 체감 내구성이 다릅니다. 두께와 중량을 표기한 상품만 비교하세요.'],
+        ['식품용 적합 여부','식품 접촉 용도(식품용 기구·용기) 표기가 있는지 확인하세요. 산업용은 규격이 다릅니다.'],
+        ['사이즈·포장 상태','M/L/XL 재고와 박스 눌림(개봉 후 건조·변색) 여부를 확인하고, 정기 구매는 단가를 묶어 두세요.']
+      ],
+      alt:{ label:'쿠팡 최저가 검색', note:'같은 규격(100매×10박스)으로 검색해 단가를 비교하세요.', href:'https://www.coupang.com/np/search?q=%EB%8B%88%ED%8A%B8%EB%A6%B4%EC%9E%A5%EA%B0%91+100%EB%A7%A4+10%EB%B0%95%EC%8A%A4' }
+    },
+    {
+      id:'detergent', no:'04', emoji:'🧴',
+      name:'식기세척기 세제·린스', tag:'18.75L 1말',
+      desc:'업소용 세척기는 세제·린스가 매달 나갑니다. 1말 단가와 희석형 여부로 월 비용이 달라집니다.',
+      qty:'18.75L × 1말',
+      fields:[
+        {key:'kind', label:'종류', help:'기기 사양과 맞춰야 합니다', opts:[['wash','세제'],['rinse','린스'],['neutral','중성']], def:'wash'}
+      ],
+      price:function(s){
+        return { lo:15500, hi:24000, base:'18.75L 1말 15,500~24,000원', adj:[] };
+      },
+      alerts:function(s){
+        var a = [];
+        a.push('18.75L는 5갤런(약 18.9L) 표기 제품과 혼용됩니다. 총 용량(L)을 확인하세요.');
+        if (s.kind === 'neutral') a.push('중성 세제는 알루미늄·코팅 식기에 쓰지만 세척력이 약합니다. 기기 제조사 권장 세제인지 확인하세요.');
+        return a;
+      },
+      traps:[
+        ['18.75L vs 18L','용량 표기가 비슷해도 4% 차이입니다. 리터당 단가로 환산해 비교하세요.'],
+        ['원액 vs 희석형','희석형은 물을 타서 쓰는 제품입니다. 원액 기준 단가와 희석 후 사용량을 함께 봐야 합니다.'],
+        ['세제·린스 혼동','린스는 건조 광택용으로 세척력이 없습니다. 기기 투입구에 맞는 종류인지 확인하세요.'],
+        ['제조일·유통기한','오래된 재고는 굳거나 분리됩니다. 제조일과 보관 상태를 확인하세요.']
+      ],
+      alt:{ label:'쿠팡 최저가 검색', note:'18.75L 기준으로 검색해 리터당 단가를 비교하세요.', href:'https://www.coupang.com/np/search?q=%EC%97%85%EC%86%8C%EC%9A%A9+%EC%8B%9D%EA%B8%B0%EC%84%B8%EC%B2%99%EA%B8%B0+%EC%84%B8%EC%A0%9C+18.75L' }
+    }
+  ];
+
+  /* ---------- helpers ---------- */
+  function itemById(id){ for (var i=0;i<ITEMS.length;i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function optText(field, v){
+    for (var i=0;i<field.opts.length;i++) if (field.opts[i][0] === v) return field.opts[i][1];
+    return v;
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function getSel(item){
+    var sel = {};
+    item.fields.forEach(function(f){
+      var el = document.querySelector('input[name="' + item.id + '-' + f.key + '"]:checked');
+      sel[f.key] = el ? el.value : f.def;
+    });
+    return sel;
+  }
+  function getVat(item){
+    var el = document.querySelector('input[name="' + item.id + '-vat"]:checked');
+    return el ? el.value : 'in';
+  }
+
+  /* ---------- build tabs + panels ---------- */
+  var tabsEl = document.getElementById('tabs');
+  var panelsEl = document.getElementById('panels');
+
+  ITEMS.forEach(function(item, idx){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role','tab');
+    b.id = 'tab-' + item.id;
+    b.setAttribute('aria-controls','panel-' + item.id);
+    b.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+    b.innerHTML = '<span class="n">' + item.no + '</span><span>' + esc(item.name.replace('업소용 ','')) + '</span>';
+    b.addEventListener('click', function(){ selectTab(item.id); });
+    tabsEl.appendChild(b);
+
+    var art = document.createElement('article');
+    art.className = 'panel' + (idx === 0 ? ' on' : '');
+    art.id = 'panel-' + item.id;
+    art.setAttribute('role','tabpanel');
+    art.setAttribute('aria-labelledby','tab-' + item.id);
+    art.dataset.item = item.id;
+    art.innerHTML = panelHTML(item);
+    panelsEl.appendChild(art);
+  });
+
+  function panelHTML(item){
+    var fields = item.fields.map(function(f){
+      var chips = f.opts.map(function(o){
+        return '<label class="chip"><input type="radio" name="' + item.id + '-' + f.key + '" value="' + o[0] + '"' +
+          (o[0] === f.def ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>';
+      }).join('');
+      return '<fieldset class="field"><legend>' + esc(f.label) + (f.help ? '<small>' + esc(f.help) + '</small>' : '') + '</legend><div class="chips">' + chips + '</div></fieldset>';
+    }).join('');
+
+    var unitHint = item.unitCount ? ' · 매당 약 ' + Math.round(item.price({grade:'light',powder:'free'}).lo / item.unitCount) + '~' + Math.round(item.price({grade:'light',powder:'free'}).hi / item.unitCount) + '원' : '';
+
+    return '' +
+      '<div class="p-head">' +
+        '<span class="p-no">' + item.no + '</span>' +
+        '<div><h2>' + esc(item.name) + '<span class="tag">' + esc(item.tag) + '</span></h2>' +
+        '<p class="desc">' + esc(item.desc) + unitHint + '</p></div>' +
+      '</div>' +
+      '<div class="p-body">' +
+        '<form class="p-form card" onsubmit="return false">' +
+          fields +
+          '<div class="quote">' +
+            '<label for="price-' + item.id + '">받은 견적가</label>' +
+            '<div class="input-row"><div class="input-wrap"><input id="price-' + item.id + '" data-num="1" inputmode="numeric" autocomplete="off" placeholder="예: 1,260,000"><span class="suffix">원</span></div></div>' +
+            '<div class="seg" role="radiogroup" aria-label="부가세 포함 여부">' +
+              '<label><input type="radio" name="' + item.id + '-vat" value="in" checked><span>부가세 포함</span></label>' +
+              '<label><input type="radio" name="' + item.id + '-vat" value="out"><span>부가세 별도</span></label>' +
+            '</div>' +
+            '<label class="sub-label" for="extra-' + item.id + '">별도 청구액 <small>화물·철거·설치비 등 알고 있으면 (선택)</small></label>' +
+            '<div class="input-wrap"><input id="extra-' + item.id + '" data-num="1" inputmode="numeric" autocomplete="off" placeholder="예: 60,000"><span class="suffix">원</span></div>' +
+          '</div>' +
+          '<button type="button" class="btn-primary" data-act="diagnose">견적 진단하기</button>' +
+        '</form>' +
+        '<section class="p-result card" id="result-' + item.id + '" aria-live="polite"></section>' +
+      '</div>';
+  }
+
+  function selectTab(id){
+    ITEMS.forEach(function(it){
+      var on = it.id === id;
+      var tab = document.getElementById('tab-' + it.id);
+      var panel = document.getElementById('panel-' + it.id);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      panel.classList.toggle('on', on);
+    });
+    var rfqSel = document.getElementById('rfq-item');
+    if (rfqSel) rfqSel.value = id;
+  }
+
+  /* ---------- diagnosis ---------- */
+  function diagnose(item){
+    var sel = getSel(item);
+    var p = item.price(sel);
+    var raw = digits(document.getElementById('price-' + item.id).value);
+    var extra = digits(document.getElementById('extra-' + item.id).value);
+    var vat = getVat(item);
+    var res = document.getElementById('result-' + item.id);
+
+    var mine = raw;
+    if (raw && vat === 'out') mine = Math.round(raw * 1.1);
+    mine += extra;
+
+    res.innerHTML = (raw ? resultHTML(item, sel, p, mine, { raw:raw, extra:extra, vat:vat }) : previewHTML(item, sel, p)) +
+      trapsHTML(item, sel);
+    bindResult(item, res);
+  }
+
+  function previewHTML(item, sel, p){
+    var cond = item.fields.map(function(f){ return optText(f, sel[f.key]); }).join(' · ');
+    return '' +
+      '<div class="range-preview">' +
+        '<div class="lbl">선택하신 조건의 적정 시세</div>' +
+        '<div class="val">' + won(p.lo) + ' ~ ' + won(p.hi) + '<em>원</em></div>' +
+        '<div class="note">' + esc(cond) + ' · 부가세 포함 실지출 기준</div>' +
+      '</div>' +
+      '<div class="empty" style="margin-top:14px">' +
+        '<div class="hint"><span class="ico">🧾</span><p>견적가를 넣으면 <b>거품 여부</b>와 <b>줄일 수 있는 금액</b>을 계산합니다. 견적서에 부가세·운송이 별도로 적혀 있다면 그 금액도 함께 넣어 주세요.</p></div>' +
+      '</div>';
+  }
+
+  function resultHTML(item, sel, p, mine, meta){
+    var gap = mine > p.hi ? mine - p.hi : 0;
+    var rate = gap ? Math.round(gap / mine * 100) : 0;
+    var tol = Math.max(p.hi * 0.08, 15000);
+    var k, head;
+    if (mine < p.lo * 0.9) {
+      k = 'v-info';
+      head = { badge:'확인 필요', title:'시세보다 크게 낮습니다', note:'낮은 가격은 조건 누락(운송·설치·부속 제외), 중고·전시품, 부가세 별도인 경우가 많습니다. 포함 범위를 먼저 확인하세요.' };
+    } else if (mine <= p.hi) {
+      k = 'v-ok';
+      head = { badge:'적정', title:'적정 범위 안입니다', note:'같은 조건의 시세 범위 안에 들어옵니다. 아래 함정 항목만 확인하고 진행하세요.' };
+    } else if (mine <= p.hi + tol) {
+      k = 'v-warn';
+      head = { badge:'주의', title:'조금 높습니다', note:'시세 상단을 ' + won(mine - p.hi) + '원 넘습니다. 조건을 그대로 적어 2곳에 재견적을 받으면 이 금액은 줄어듭니다.' };
+    } else {
+      k = 'v-danger';
+      head = { badge:'거품', title:'시세보다 많이 높습니다', note:'같은 조건 기준 상단보다 ' + won(gap) + '원(약 ' + rate + '%) 높습니다. 견적서의 포함 범위를 확인하고 재견적을 받으세요.' };
+    }
+
+    var cond = item.fields.map(function(f){ return optText(f, sel[f.key]); }).join(' · ');
+    var basisParts = ['기준 ' + p.base].concat(p.adj.length ? p.adj : []);
+    var metaBits = [];
+    if (meta.vat === 'out') metaBits.push('부가세 10% 반영');
+    if (meta.extra) metaBits.push('별도 청구 ' + won(meta.extra) + '원 포함');
+
+    var third = gap ?
+      '<div class="f-cell save"><span>줄일 수 있는 금액</span><strong>' + won(gap) + '<em>원</em></strong><small>적정 상단 기준 · 견적의 ' + rate + '%</small></div>' :
+      '<div class="f-cell ok"><span>적정 상단까지 여유</span><strong>' + won(p.hi - mine) + '<em>원</em></strong><small>시세 상단 대비 남은 금액</small></div>';
+
+    var perUnit = '';
+    if (item.unitCount) {
+      perUnit = '<div class="f-cell"><span>매당 단가</span><strong>' + Math.round(mine / item.unitCount) + '<em>원/매</em></strong><small>적정 ' + Math.round(p.lo / item.unitCount) + '~' + Math.round(p.hi / item.unitCount) + '원/매</small></div>';
+    }
+
+    var alerts = item.alerts(sel);
+    var alertsHTML = alerts.length ? '<ul class="alerts">' + alerts.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '';
+
+    var altHTML = item.alt ?
+      '<div class="price-alt"><div class="txt"><b>' + esc(item.alt.label) + '</b>' + esc(item.alt.note) + '</div>' +
+      '<a class="btn-alt" href="' + item.alt.href + '" target="_blank" rel="noopener nofollow sponsored">최저가 보기 →</a></div>' : '';
+
+    return '' +
+      '<div class="verdict ' + k + '"><span class="badge">' + head.badge + '</span><h3>' + head.title + '</h3><p>' + head.note + '</p></div>' +
+      '<div class="figures">' +
+        '<div class="f-cell"><span>조건 맞춤 적정 시세</span><strong>' + won(p.lo) + ' ~ ' + won(p.hi) + '<em>원</em></strong><small>부가세 포함 실지출</small></div>' +
+        '<div class="f-cell"><span>내 견적 (총지출 환산)</span><strong>' + won(mine) + '<em>원</em></strong><small>' + (metaBits.length ? metaBits.join(' · ') : '입력값 그대로') + '</small></div>' +
+        third +
+        perUnit +
+      '</div>' +
+      '<p class="basis">산출 근거: ' + esc(basisParts.join(' · ')) + '. 실제 시세는 지역·납기·브랜드에 따라 달라집니다.</p>' +
+      '<p class="cond-line">조건: <b>' + esc(cond) + '</b> · 수량 ' + esc(item.qty) + '</p>' +
+      alertsHTML +
+      '<button type="button" class="btn-ghost" data-act="to-rfq">이 조건으로 견적 요청서 만들기 →</button>' +
+      '<p class="result-note">표시된 금액은 참고용 추정치입니다. 계약 전 견적서 원문에서 포함 범위와 부가세를 확인하세요.</p>' +
+      altHTML;
+  }
+
+  function trapsHTML(item, sel){
+    return '<div style="margin-top:20px">' +
+      '<p class="traps-h">놓치기 쉬운 견적 함정 ' + item.traps.length + '가지</p>' +
+      '<ol class="traps">' + item.traps.map(function(t){
+        return '<li><strong>' + esc(t[0]) + '</strong><span>' + esc(t[1]) + '</span></li>';
+      }).join('') + '</ol></div>';
+  }
+
+  function bindResult(item, res){
+    var btn = res.querySelector('[data-act="to-rfq"]');
+    if (btn) btn.addEventListener('click', function(){
+      var s = document.getElementById('rfq-item');
+      s.value = item.id;
+      document.getElementById('rfq').scrollIntoView({behavior:'smooth', block:'start'});
+      buildRFQ(true);
+    });
+  }
+
+  /* ---------- panel interactions ---------- */
+  panelsEl.addEventListener('input', function(e){
+    var t = e.target;
+    if (t.matches('input[data-num]')) {
+      var d = t.value.replace(/[^0-9]/g,'');
+      t.value = d ? Number(d).toLocaleString('ko-KR') : '';
+    }
+    var panel = t.closest('.panel');
+    if (panel) diagnose(itemById(panel.dataset.item));
+  });
+  panelsEl.addEventListener('change', function(e){
+    var panel = e.target.closest('.panel');
+    if (panel) diagnose(itemById(panel.dataset.item));
+  });
+  panelsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act="diagnose"]');
+    if (!b) return;
+    var panel = b.closest('.panel');
+    var item = itemById(panel.dataset.item);
+    diagnose(item);
+    var out = document.getElementById('result-' + item.id);
+    if (window.matchMedia('(max-width: 899px)').matches) out.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  /* ---------- RFQ ---------- */
+  var rfqItem = document.getElementById('rfq-item');
+  ITEMS.forEach(function(it){
+    var o = document.createElement('option');
+    o.value = it.id; o.textContent = it.no + '. ' + it.name;
+    rfqItem.appendChild(o);
+  });
+
+  var ASKS = {
+    fridge:[
+      '부가세 포함 총액(별도일 경우 명시)과 세금계산서 발행 여부',
+      '배송·반입·설치·폐기 비용 포함 범위(1층 하차만인지, 실내 반입까지인지)',
+      '좌기계·우기계 가능 여부와 문 열림 방향',
+      '무상 A/S 기간과 유상 전환 기준, 압축기 보증 기간',
+      '납기와 즉시 출고 가능 여부'
+    ],
+    dishwasher:[
+      '부가세 포함 총액과 온수 부스터 포함 여부(별도 시 추가 금액)',
+      '기존 장비 철거·폐기·배관·전기 공사 포함 여부',
+      '단상 220V / 삼상 380V 사양과 배전반 여유 확인',
+      '세제·린스 공급기 무상임대 조건(의무 구매 기간과 1말 단가)',
+      '설치 후 시운전 및 A/S 기간'
+    ],
+    gloves:[
+      '100매 표기 시 실제 매수와 박스 총중량',
+      '두께(mil)와 사이즈(M/L/XL) 재고',
+      '파우더프리 여부와 식품 접촉 적합 표기',
+      '부가세 포함 총액과 배송비',
+      '정기 구매 시 1,000매 단가'
+    ],
+    detergent:[
+      '총 용량(L)과 원액·희석형 여부',
+      '세제·린스·중성 구분과 사용 기기 호환',
+      '제조일과 유통기한',
+      '부가세 포함 총액과 배송비',
+      '정기 공급 시 1말 단가'
+    ]
+  };
+
+  function buildRFQ(silent){
+    var item = itemById(rfqItem.value);
+    var sel = getSel(item);
+    var p = item.price(sel);
+    var raw = digits(document.getElementById('price-' + item.id).value);
+    var extra = digits(document.getElementById('extra-' + item.id).value);
+    var vat = getVat(item);
+    var region = document.getElementById('rfq-region').value.trim();
+    var shop = document.getElementById('rfq-shop').value.trim();
+    var budget = digits(document.getElementById('rfq-budget').value);
+    var contact = document.getElementById('rfq-contact').value.trim();
+
+    var L = [];
+    L.push('[견적 요청] ' + item.name);
+    L.push('');
+    L.push('■ 요청 품목');
+    L.push('- 품목: ' + item.name);
+    L.push('- 수량: ' + item.qty);
+    item.fields.forEach(function(f){
+      L.push('- ' + f.label + ': ' + optText(f, sel[f.key]));
+    });
+    L.push('- 참고 적정 시세: ' + won(p.lo) + ' ~ ' + won(p.hi) + '원 (부가세 포함)');
+
+    L.push('');
+    L.push('■ 예산');
+    if (budget) {
+      L.push('- 희망 예산: ' + won(budget) + '원 (부가세 포함)');
+    } else if (raw) {
+      L.push('- 희망 예산: ' + won(vat === 'out' ? Math.round(raw * 1.1) + extra : raw + extra) + '원 수준 (부가세 포함, 협의 가능)');
+    } else {
+      L.push('- 희망 예산: 협의 (부가세 포함 총액으로 회신 부탁드립니다)');
+    }
+
+    L.push('');
+    L.push('■ 납품 정보');
+    L.push('- 지역: ' + (region || '(기재 예정)'));
+    if (shop) L.push('- 상호: ' + shop);
+    L.push('- 연락처: ' + (contact || '(기재 예정)'));
+    L.push('- 납기: 가능한 날짜 회신 부탁드립니다');
+
+    L.push('');
+    L.push('■ 회신 시 꼭 적어주세요');
+    ASKS[item.id].forEach(function(a, i){ L.push((i + 1) + '. ' + a); });
+
+    L.push('');
+    L.push('※ 위 조건 그대로의 견적서를 부탁드립니다. 조건이 다르면 비교가 어렵습니다.');
+    L.push('※ 본 요청서는 사장님 원가방어소(cost-radar)에서 자동 생성되었습니다.');
+
+    var text = L.join('\n');
+    var subject = '[견적 요청] ' + item.name + (item.id === 'fridge' ? ' ' + sel.size : item.id === 'dishwasher' && sel.grade === 'mid' ? ' 중형' : '');
+
+    document.getElementById('rfq-text').textContent = text;
+    document.getElementById('rfq-out').hidden = false;
+    var mail = 'mailto:gamjaking419@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    document.getElementById('rfq-mail').href = mail;
+    document.getElementById('rfq-sms').href = 'sms:?&body=' + encodeURIComponent(text);
+    if (silent !== 'silent') document.getElementById('rfq-msg').textContent = '요청서를 만들었습니다. 내용을 확인하고 보내세요.';
+
+    return text;
+  }
+
+  document.getElementById('rfq-build').addEventListener('click', function(){ buildRFQ(false); });
+  document.getElementById('rfq-copy').addEventListener('click', function(){
+    var text = document.getElementById('rfq-text').textContent;
+    var msg = document.getElementById('rfq-msg');
+    var done = function(){ msg.textContent = '견적 요청서를 클립보드에 복사했습니다.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, msg); });
+    } else {
+      fallbackCopy(text, msg);
+    }
+  });
+
+  function fallbackCopy(text, msg){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); msg.textContent = '견적 요청서를 복사했습니다.'; }
+    catch (err) { msg.textContent = '복사가 막혔습니다. 위 내용을 길게 눌러 직접 복사해 주세요.'; }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- init ---------- */
+  ITEMS.forEach(function(item){ diagnose(item); });
+  buildRFQ('silent');
+})();
+</script>
+</body>
+</html>
