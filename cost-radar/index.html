@@ -180,14 +180,13 @@
   .verdict p{color:inherit; opacity:.88}
 
   .figures{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:12px}
-  @media (min-width:520px){ .figures{grid-template-columns:1fr 1fr} }
+  @media (min-width:520px){ .figures{grid-template-columns:1fr 1fr} .f-cell:nth-child(3):last-child{grid-column:1/-1} }
   .f-cell{background:var(--card); padding:13px 15px}
   .f-cell > span{display:block; font-size:12px; color:var(--muted)}
   .f-cell strong{display:block; font-size:clamp(17px,3.9vw,21px); font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin-top:3px}
   .f-cell strong em{font-style:normal; font-size:12.5px; font-weight:600; color:var(--muted); margin-left:2px}
   .f-cell small{display:block; font-size:11.5px; color:var(--faint); margin-top:3px; line-height:1.5}
-  .f-cell.save strong{color:var(--danger)}
-  .f-cell.ok strong{color:var(--accent-ink)}
+  .f-cell.save strong{color:var(--danger)}  .f-cell.ok strong{color:var(--accent-ink)}
 
   .basis{font-size:11.5px; color:var(--faint); line-height:1.6; margin-bottom:16px}
   .cond-line{font-size:12.5px; color:var(--muted); margin-bottom:14px}
@@ -641,7 +640,7 @@
       '<div class="verdict ' + k + '"><span class="badge">' + head.badge + '</span><h3>' + head.title + '</h3><p>' + head.note + '</p></div>' +
       '<div class="figures">' +
         '<div class="f-cell"><span>조건 맞춤 적정 시세</span><strong>' + won(p.lo) + ' ~ ' + won(p.hi) + '<em>원</em></strong><small>부가세 포함 실지출</small></div>' +
-        '<div class="f-cell"><span>내 견적 (총지출 환산)</span><strong>' + won(mine) + '<em>원</em></strong><small>' + (metaBits.length ? metaBits.join(' · ') : '입력값 그대로') + '</small></div>' +
+        '<div class="f-cell"><span>내 견적 (총지출 환산)</span><strong>' + won(mine) + '<em>원</em></strong><small>' + (metaBits.length ? metaBits.join(' · ') : '부가세 포함 · 별도 청구 없음') + '</small></div>' +
         third +
         perUnit +
       '</div>' +
@@ -786,11 +785,13 @@
     var subject = '[견적 요청] ' + item.name + (item.id === 'fridge' ? ' ' + sel.size : item.id === 'dishwasher' && sel.grade === 'mid' ? ' 중형' : '');
 
     document.getElementById('rfq-text').textContent = text;
-    document.getElementById('rfq-out').hidden = false;
     var mail = 'mailto:gamjaking419@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
     document.getElementById('rfq-mail').href = mail;
     document.getElementById('rfq-sms').href = 'sms:?&body=' + encodeURIComponent(text);
-    if (silent !== 'silent') document.getElementById('rfq-msg').textContent = '요청서를 만들었습니다. 내용을 확인하고 보내세요.';
+    if (silent !== 'silent') {
+      document.getElementById('rfq-out').hidden = false;
+      document.getElementById('rfq-msg').textContent = '요청서를 만들었습니다. 내용을 확인하고 보내세요.';
+    }
 
     return text;
   }
