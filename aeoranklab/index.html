@@ -593,8 +593,8 @@ function render(d) {
   $('#res-title').textContent = d.brand + ' — AEO report';
   $('#res-sub').textContent = `${d.category} · ${d.domain} · generated ${new Date(d.generated_at).toLocaleString()}`;
   $('#engine-note').textContent = d.grounded
-    ? 'engine: ' + d.engine + ' · live web citations'
-    : 'engine: ' + d.engine + ' · live AI answers';
+    ? 'engine: ' + d.engine + ' · grounded web citations'
+    : 'engine: ' + d.engine + ' · answer text only (web citations unavailable in the free engine tier)';
 
   // ring
   const ring = $('#ring-fg'), num = $('#score-num');
@@ -616,7 +616,7 @@ function render(d) {
     ['Brand mentions', b.mention, 40, `${b.mentioned_in}/${b.prompts} answers`],
     ['Avg. position', b.rank, 30, ''],
     ['Share of voice', b.share_of_voice, 15, ''],
-    ['Prominence', b.prominence, 15, 'first lines']
+    ['Prominence', b.prominence, 15, '']
   ].map(([label, val, max, note]) => `
     <div class="bar-row"><span>${esc(label)}</span>
       <span class="bar"><i data-w="${Math.max(2, Math.min(100, val / max * 100)).toFixed(0)}"></i></span>
