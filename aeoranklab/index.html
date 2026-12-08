@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEORankLab — Is AI recommending your brand?</title>
-<meta name="description" content="Free AEO scan: see whether AI assistants recommend your brand for buyer-intent questions, which competitors they name instead, and the 3 fixes that put your site in the answer.">
+<title>AEORankLab — Does ChatGPT recommend your brand?</title>
+<meta name="description" content="Free check: see whether AI assistants recommend your brand when shoppers ask what to buy, which competitors they name instead, and the 3 simple fixes that get you picked.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AEORankLab — AI Search Visibility, measured in 3 questions">
-<meta property="og:description" content="Run a free 3-prompt AEO diagnostic. Get your AI visibility score, the competitors AI names instead, and a ready-to-publish llms.txt.">
+<meta property="og:title" content="Does ChatGPT recommend your brand?">
+<meta property="og:description" content="More shoppers ask AI before they buy. Check in about 30 seconds whether AI recommends you — or your competitors — and get 3 simple fixes.">
 <meta property="og:url" content="https://junsik328.github.io/aeoranklab/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090c">
@@ -15,7 +15,7 @@
 <style>
 :root{
   --bg:#07090c; --bg-2:#0a0e13; --panel:#0d131a; --panel-2:#111922; --line:#1b2733;
-  --text:#e8eef5; --muted:#8b9bad; --dim:#5f7183;
+  --text:#e8eef5; --muted:#93a3b5; --dim:#617385;
   --mint:#5eead4; --cyan:#22d3ee; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --green:#34d399;
   --r:16px; --shadow:0 24px 60px -30px rgba(0,0,0,.9);
 }
@@ -51,33 +51,33 @@ header.nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
 .btn-sm{padding:9px 14px;font-size:13.5px}
 
 /* ---------- hero ---------- */
-.hero{position:relative;padding:76px 0 40px;overflow:hidden}
+.hero{position:relative;padding:62px 0 26px;overflow:hidden}
 .hero:before{content:"";position:absolute;inset:-30% -10% auto;height:620px;
-  background:radial-gradient(50% 50% at 30% 20%,rgba(94,234,212,.14),transparent 70%),
-             radial-gradient(45% 45% at 75% 0%,rgba(167,139,250,.13),transparent 70%);
+  background:radial-gradient(50% 50% at 25% 20%,rgba(94,234,212,.14),transparent 70%),
+             radial-gradient(45% 45% at 80% 0%,rgba(167,139,250,.13),transparent 70%);
   filter:blur(6px);pointer-events:none}
 .hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
   background-size:64px 64px;
   mask-image:radial-gradient(70% 55% at 50% 0%,#000 40%,transparent 100%)}
-.hero-in{position:relative;z-index:1;text-align:center;max-width:860px;margin:0 auto}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.06fr .94fr;gap:38px;align-items:start}
+.hero-copy{text-align:left}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;
   color:var(--mint);background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.22);
   padding:7px 13px;border-radius:999px;font-weight:600}
-h1{font-size:clamp(34px,5.4vw,60px);line-height:1.06;letter-spacing:-.035em;margin:22px 0 18px;font-weight:800}
-h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--cyan) 55%,var(--violet) 95%);
+h1{font-size:clamp(31px,4.1vw,49px);line-height:1.05;letter-spacing:-.035em;margin:20px 0 16px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--cyan) 60%,var(--violet) 95%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:660px;margin:0 auto;line-height:1.6}
+.sub{font-size:clamp(16px,1.7vw,18px);color:var(--muted);margin:0;line-height:1.6;max-width:520px}
 .sub b{color:#c7d5e3;font-weight:600}
-.proof{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:26px;font-size:13.5px;color:var(--dim)}
+.proof{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:13px;color:var(--dim)}
 .proof span{display:inline-flex;align-items:center;gap:7px}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);flex:none}
 
 /* ---------- scan card ---------- */
-.scan-card{position:relative;z-index:1;margin:36px auto 0;max-width:860px;background:linear-gradient(180deg,#0e151d,#0a1017);
-  border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--shadow)}
-.scan-card .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.scan-card .row.three{grid-template-columns:1.1fr 1.1fr 1.3fr}
+.scan-card{position:relative;z-index:1;margin-top:26px;background:linear-gradient(180deg,#0e151d,#0a1017);
+  border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.scan-card .field{margin-bottom:13px}
 .field{display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0}
 .field label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.01em}
 .field label i{font-style:normal;color:var(--dim);font-weight:400}
@@ -85,15 +85,59 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
   color:var(--text);font-size:15px;outline:none;transition:.15s}
 .field input:focus{border-color:rgba(94,234,212,.55);box-shadow:0 0 0 4px rgba(94,234,212,.09)}
 .field input::placeholder{color:#4a5a6b}
-.scan-actions{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
-.scan-actions .note{font-size:12.5px;color:var(--dim)}
-.hint{margin-top:12px;font-size:12.5px;color:var(--dim);text-align:left}
+.scan-actions{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.scan-actions .btn{flex:1 1 auto}
+.scan-actions .note{font-size:12px;color:var(--dim);line-height:1.4}
+.hint{margin:12px 0 0;font-size:12.5px;color:var(--dim);text-align:left;line-height:1.5}
 .hint code{background:#0b1219;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#9fb3c6}
 
+/* ---------- example chat ---------- */
+.demo{position:relative;z-index:1;background:linear-gradient(180deg,#101823,#0a1017);
+  border:1px solid #24384a;border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.demo-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.02);font-size:12.5px;color:var(--muted)}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#33475a;display:block}
+.demo-bar .who{display:inline-flex;align-items:center;gap:7px;color:#c2d1de;font-weight:600}
+.demo-tag{margin-left:auto;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.demo-body{padding:16px 15px 15px;display:grid;gap:12px}
+.bubble{font-size:13.5px;line-height:1.55}
+.bubble.shopper{justify-self:end;max-width:88%;background:#1b2a38;border:1px solid #2a3d4f;color:#e8eef5;
+  padding:10px 13px;border-radius:14px 14px 4px 14px}
+.bubble.ai{background:#0c141c;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:13px 14px;color:#cfdae6}
+.bubble.ai p{margin:0 0 8px;color:#a9b8c6;font-size:12.5px}
+.bubble.ai p:last-child{margin:8px 0 0}
+.recs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.recs li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#dbe6f0;
+  border:1px solid #1a2734;border-radius:9px;padding:7px 10px;background:#0a121a}
+.recs .rk{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;border-radius:6px;
+  background:#16222e;color:#93a3b5;font-size:11px;font-weight:700;flex:none}
+.recs li.me{border-color:rgba(251,191,36,.55);background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,.04));color:#fde9b8}
+.recs li.me .rk{background:rgba(251,191,36,.22);color:#fcd34d}
+.recs li.me em{font-style:normal;margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#05201e;background:var(--amber);border-radius:999px;padding:2px 7px}
+.ai-more{color:var(--dim)!important}
+.verdict{border:1px solid rgba(251,191,36,.32);background:rgba(251,191,36,.07);border-radius:12px;padding:11px 13px}
+.verdict b{display:block;font-size:14px;color:#fcd34d;letter-spacing:-.01em}
+.verdict span{display:block;margin-top:4px;font-size:12.5px;color:#a9b8c6;line-height:1.5}
+
+/* ---------- before / after ---------- */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}
+.ba-card{border:1px solid var(--line);border-radius:16px;padding:20px 21px;background:linear-gradient(180deg,#0d141c,#0a1017)}
+.ba-card.bad{border-color:rgba(251,113,133,.28)}
+.ba-card.good{border-color:rgba(52,211,153,.3)}
+.ba-ico{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:10px;
+  font-weight:800;font-size:15px;margin-bottom:12px}
+.ba-card.bad .ba-ico{background:rgba(251,113,133,.12);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
+.ba-card.good .ba-ico{background:rgba(52,211,153,.12);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.ba-card h3{margin:0 0 6px;font-size:15.5px}
+.ba-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+
 /* ---------- progress ---------- */
-.progress{display:none;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.progress{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
 .progress.on{display:block}
-.steps{display:grid;gap:9px;font-size:14px}
+.steps{display:grid;gap:9px;font-size:13.5px}
 .step{display:flex;align-items:center;gap:10px;color:var(--dim)}
 .step.active{color:var(--text)}
 .step.done{color:var(--mint)}
@@ -113,19 +157,28 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:340px 1fr}
 .card{background:linear-gradient(180deg,#0e151d,#0a1017);border:1px solid var(--line);border-radius:var(--r);padding:20px}
-.card h3{margin:0 0 14px;font-size:15px;letter-spacing:.01em;color:#cfdae6}
-.card h3 span{color:var(--dim);font-weight:500;font-size:12.5px;margin-left:6px}
+.card h3{margin:0 0 14px;font-size:15.5px;letter-spacing:.01em;color:#dbe6f0}
+.card h3 span{display:block;margin-top:3px;color:var(--dim);font-weight:400;font-size:12.5px;line-height:1.5}
 
 /* score ring */
 .score-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-.ring{position:relative;width:190px;height:190px}
+.ring{position:relative;width:180px;height:180px}
 .ring svg{transform:rotate(-90deg)}
 .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .num{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}
-.ring .of{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
-.grade{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.ring .num{font-size:50px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.ring .of{font-size:10.5px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.grade{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.score-line{margin:12px 0 4px;text-align:center;font-size:13.5px;color:#b9c8d6;line-height:1.55}
+.stats{width:100%;margin-top:14px;border-top:1px solid var(--line)}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(27,39,51,.7);font-size:13px}
+.stat:last-child{border-bottom:none}
+.stat span{color:var(--muted)}
+.stat b{color:#dbe6f0;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* bars (competitors) */
 .bars{display:grid;gap:11px;font-size:13px}
-.bar-row{display:grid;grid-template-columns:100px 1fr 48px;align-items:center;gap:10px;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:112px 1fr 34px;align-items:center;gap:10px;color:var(--muted)}
+.bar-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{height:7px;border-radius:99px;background:#141e27;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--cyan));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .bar-row b{text-align:right;font-weight:600;color:#c7d5e3;font-size:12.5px}
@@ -138,8 +191,6 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
 .chip.yes{background:rgba(52,211,153,.12);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
 .chip.no{background:rgba(251,113,133,.12);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
-.chip.rank{background:rgba(94,234,212,.1);color:var(--mint);border:1px solid rgba(94,234,212,.25)}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .name{font-size:12px;color:#9fb3c6;background:#0f1821;border:1px solid var(--line);border-radius:7px;padding:3px 8px}
 .name.you{color:#052e2a;background:var(--mint);border-color:var(--mint);font-weight:700}
@@ -151,23 +202,33 @@ summary:hover{color:var(--muted)}
   border-radius:10px;padding:13px;max-height:340px;overflow:auto;line-height:1.62}
 .src{font-size:12px;color:var(--dim);margin-top:9px}
 .src a{color:#7fd8ce;text-decoration:underline;text-underline-offset:2px}
+.engine-note{margin:14px 0 0;font-size:12px;color:var(--dim);line-height:1.55}
 
 /* fixes */
 .fixes{display:grid;gap:12px}
 .fix{border:1px solid var(--line);border-radius:13px;padding:15px 16px;background:#0b1219;position:relative}
 .fix .n{position:absolute;top:14px;right:15px;font:700 11px/1 ui-monospace,monospace;color:var(--dim);
   border:1px solid var(--line);border-radius:6px;padding:4px 6px}
-.fix h4{margin:0 0 6px;font-size:14.5px}
-.fix p{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
-.fix .do{font-size:13.5px;color:#c2d1de;background:#080e14;border-left:2px solid var(--mint);padding:9px 12px;border-radius:0 8px 8px 0}
+.fix h4{margin:0 0 6px;font-size:14.5px;padding-right:34px}
+.fix p{margin:0 0 9px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.fix .do{font-size:13.5px;color:#c2d1de;background:#080e14;border-left:2px solid var(--mint);padding:9px 12px;border-radius:0 8px 8px 0;line-height:1.55}
 .copy{border:1px solid var(--line);background:#0f1821;border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted)}
 .copy:hover{color:var(--text);border-color:#2b3f52}
 pre.llms{background:#070d12;border:1px solid var(--line);border-radius:12px;padding:15px;font-size:12.5px;line-height:1.6;
   color:#a9dfd8;overflow:auto;max-height:340px;margin:12px 0 0;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 
+/* advanced */
+.advanced{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,#0d131a,#0a1017);padding:16px 19px}
+.advanced>summary{font-size:14px;color:#cfdae6;font-weight:600;display:flex;align-items:center;gap:8px;margin:0}
+.advanced>summary::after{content:"Optimal for later";margin-left:auto;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-weight:600}
+.advanced[open]>summary::after{content:"Open"}
+.advanced p{margin:12px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.adv-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
 /* pricing */
 section{padding:72px 0}
-.sec-head{text-align:center;max-width:640px;margin:0 auto 38px}
+.sec-head{text-align:center;max-width:660px;margin:0 auto 38px}
 .sec-head h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;margin:0 0 12px}
 .sec-head p{color:var(--muted);margin:0;font-size:16px}
 .plans{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:860px;margin:0 auto}
@@ -178,8 +239,9 @@ section{padding:72px 0}
 .plan h3{margin:0 0 4px;font-size:17px}
 .plan .price{font-size:36px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px}
 .plan .price small{font-size:14px;font-weight:500;color:var(--dim);letter-spacing:0}
+.plan .for{color:var(--dim);font-size:13px}
 .plan ul{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:9px;font-size:14px;color:#b9c8d6}
-.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li{display:flex;gap:9px;align-items:flex-start;line-height:1.5}
 .plan li svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--mint)}
 .plan .btn{width:100%}
 .plan-note{text-align:center;color:var(--dim);font-size:13px;margin-top:18px}
@@ -193,9 +255,11 @@ section{padding:72px 0}
 
 /* faq */
 .faq{max-width:820px;margin:0 auto;display:grid;gap:10px}
-.faq details{border:1px solid var(--line);border-radius:12px;background:#0b1219;padding:15px 17px}
-.faq summary{font-size:15px;color:var(--text);font-weight:600}
-.faq p{margin:10px 0 0;color:var(--muted);font-size:14px}
+.faq details{border:1px solid var(--line);border-radius:12px;background:#0b1219;padding:15px 17px;margin:0}
+.faq summary{font-size:15px;color:var(--text);font-weight:600;display:block}
+.faq summary::after{content:"+";float:right;color:var(--dim);font-weight:400}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
 
 /* footer */
 footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);font-size:13.5px}
@@ -223,11 +287,15 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 .ok-msg.on{display:block}
 
 @media (max-width:820px){
-  .scan-card .row,.scan-card .row.three{grid-template-columns:1fr}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero{padding-top:44px}
+  .hero-copy{text-align:center}
+  .sub{margin:0 auto}
+  .proof{justify-content:center}
+  .ba{grid-template-columns:1fr;margin-top:26px}
   .g2{grid-template-columns:1fr}
   .plans,.how{grid-template-columns:1fr}
   .nav-links{display:none}
-  .hero{padding-top:52px}
   section{padding:56px 0}
 }
 </style>
@@ -245,58 +313,99 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="#scan">Run free scan</a>
+    <a class="btn btn-primary btn-sm" href="#scan">Check my brand — free</a>
   </div>
 </header>
 
 <main id="top">
-<section class="hero" style="padding-bottom:8px">
-  <div class="wrap hero-in">
-    <span class="eyebrow"><span class="dot"></span> Answer Engine Optimization</span>
-    <h1>AI recommends <em>3 brands</em>.<br>Is yours one of them?</h1>
-    <p class="sub">Buyers now ask ChatGPT, Gemini and Perplexity what to buy. We ask the same buyer-intent questions your customers ask, then show <b>whether AI names you</b>, who it names instead, and the 3 fixes that get you into the answer.</p>
-    <div class="proof">
-      <span><span class="dot"></span> No signup</span>
-      <span><span class="dot"></span> 3 real prompts</span>
-      <span><span class="dot"></span> Result in ~30s</span>
-      <span><span class="dot"></span> Free forever tier</span>
-    </div>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span> Free AI shopping check</span>
+      <h1>Does AI <em>recommend your brand?</em></h1>
+      <p class="sub">More people now ask ChatGPT what to buy instead of scrolling Google. Type your brand below and see in about 30 seconds whether AI recommends <b>you</b> — or names your competitors instead.</p>
+      <div class="proof">
+        <span><span class="dot"></span> Free, no signup</span>
+        <span><span class="dot"></span> 3 real buyer questions</span>
+        <span><span class="dot"></span> Results in ~30s</span>
+      </div>
 
-    <!-- scan -->
-    <div class="scan-card" id="scan">
-      <form id="scan-form" autocomplete="on">
-        <div class="row three">
+      <!-- scan -->
+      <div class="scan-card" id="scan">
+        <form id="scan-form" autocomplete="on">
           <div class="field">
-            <label for="brand">Brand name</label>
+            <label for="brand">Your brand</label>
             <input id="brand" name="brand" placeholder="Allbirds" maxlength="60" required>
           </div>
           <div class="field">
-            <label for="domain">Website domain</label>
+            <label for="domain">Your website</label>
             <input id="domain" name="domain" placeholder="allbirds.com" maxlength="120" required>
           </div>
           <div class="field">
-            <label for="category">Product / category <i>(what you sell)</i></label>
+            <label for="category">What you sell <i>(in the shopper's words)</i></label>
             <input id="category" name="category" placeholder="sustainable running shoes" maxlength="80" required>
           </div>
-        </div>
-        <div class="scan-actions">
-          <button class="btn btn-primary" id="run-btn" type="submit">
-            Run free AEO scan
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
-          <span class="note">3 AI answers · score · competitor share-of-voice · llms.txt draft</span>
-        </div>
-        <p class="hint">Try <code>Allbirds · allbirds.com · sustainable running shoes</code> — or your own brand.</p>
-      </form>
+          <div class="scan-actions">
+            <button class="btn btn-primary" id="run-btn" type="submit">
+              Check my brand — free
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p class="hint">Try <code>Allbirds · allbirds.com · sustainable running shoes</code> — or your own brand.</p>
+        </form>
 
-      <div class="progress" id="progress">
-        <div class="steps">
-          <div class="step active" id="s1"><span class="spin"></span> Asking: “What are the best <b id="pg1">…</b> brands in 2026?”</div>
-          <div class="step" id="s2"><span class="spin" style="opacity:.35"></span> Asking for the alternatives buyers get recommended instead</div>
-          <div class="step" id="s3"><span class="spin" style="opacity:.35"></span> Checking the “is it worth buying?” comparison answer</div>
+        <div class="progress" id="progress">
+          <div class="steps">
+            <div class="step active" id="s1"><span class="spin"></span> Asking AI: “What are the best <b id="pg1">…</b> brands in 2026?”</div>
+            <div class="step" id="s2"><span class="spin" style="opacity:.35"></span> Asking which brands it recommends instead of the big names</div>
+            <div class="step" id="s3"><span class="spin" style="opacity:.35"></span> Asking “is it worth buying?” and reading the answer</div>
+          </div>
+        </div>
+        <div class="err" id="err"></div>
+      </div>
+    </div>
+
+    <!-- example answer -->
+    <aside class="demo" aria-label="Example of an AI answer a shopper sees">
+      <div class="demo-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="who">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="3.2"/></svg>
+          AI shopping assistant
+        </span>
+        <span class="demo-tag">Example</span>
+      </div>
+      <div class="demo-body">
+        <div class="bubble shopper">Best sustainable running shoes in 2026?</div>
+        <div class="bubble ai">
+          <p>Here are the brands most often recommended this year:</p>
+          <ol class="recs">
+            <li><span class="rk">1</span> Veja</li>
+            <li><span class="rk">2</span> On Running</li>
+            <li class="me"><span class="rk">3</span> Allbirds <em>you</em></li>
+          </ol>
+          <p class="ai-more">…and 5 more brands the shopper can pick instead.</p>
+        </div>
+        <div class="verdict">
+          <b>You're #3 — or missing completely.</b>
+          <span>One answer decides the sale. If your name isn't in it, the shopper never reaches your site.</span>
         </div>
       </div>
-      <div class="err" id="err"></div>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="ba">
+      <div class="ba-card bad">
+        <div class="ba-ico">✕</div>
+        <h3>AI doesn't say your name</h3>
+        <p>The shopper asks, gets a handful of brand names, and buys one of them. You never see the visit — or the sale you lost.</p>
+      </div>
+      <div class="ba-card good">
+        <div class="ba-ico">✓</div>
+        <h3>AI puts you in the top 3</h3>
+        <p>You're in the answer with facts AI can repeat. The shopper clicks to your product page already half-sold.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -306,19 +415,19 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
   <div id="results">
     <div class="res-head">
       <div>
-        <h2 id="res-title">AEO report</h2>
+        <h2 id="res-title">Your AI check</h2>
         <p id="res-sub"></p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-sm" id="rescan">New scan</button>
-        <button class="btn btn-sm btn-primary" data-open-lead="report">Email me this report</button>
+        <button class="btn btn-sm" id="rescan">Check another brand</button>
+        <button class="btn btn-sm btn-primary" data-open-lead="report">Email me this result</button>
       </div>
     </div>
 
     <div class="grid g2" style="margin-bottom:16px">
       <div class="card score-wrap">
         <div class="ring">
-          <svg width="190" height="190" viewBox="0 0 190 190">
+          <svg width="180" height="180" viewBox="0 0 190 190">
             <circle cx="95" cy="95" r="80" fill="none" stroke="#141e27" stroke-width="13"/>
             <circle id="ring-fg" cx="95" cy="95" r="80" fill="none" stroke="url(#g1)" stroke-width="13"
                     stroke-linecap="round" stroke-dasharray="502" stroke-dashoffset="502"
@@ -327,37 +436,40 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
               <stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#22d3ee"/>
             </linearGradient></defs>
           </svg>
-          <div class="val"><div class="num" id="score-num">0</div><div class="of">AEO score</div></div>
+          <div class="val"><div class="num" id="score-num">0</div><div class="of">visibility score</div></div>
         </div>
         <div class="grade" id="grade-chip">—</div>
-        <div class="bars" style="width:100%;margin-top:16px" id="bars"></div>
+        <p class="score-line" id="score-line"></p>
+        <div class="stats" id="bars"></div>
       </div>
 
       <div class="card">
-        <h3>Who AI names instead <span>share of voice across the 3 answers</span></h3>
+        <h3>Who AI recommended instead <span>How many times each brand was named across the 3 answers</span></h3>
         <div class="bars" id="sov"></div>
         <p style="color:var(--dim);font-size:12.5px;margin:14px 0 0" id="sov-note"></p>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:16px">
-      <h3>The 3 buyer questions we asked <span id="engine-note"></span></h3>
-      <div class="answers" id="answers"></div>
-    </div>
-
-    <div class="card" style="margin-bottom:16px">
-      <h3>3 fixes that put you in the answer</h3>
+      <h3>3 simple fixes to get recommended more <span>Start with #1. Each one is something you can publish this week.</span></h3>
       <div class="fixes" id="fixes"></div>
     </div>
 
     <div class="card">
-      <h3>Your llms.txt draft <span>copy it, adjust the numbers, publish at /llms.txt</span></h3>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-        <button class="copy" id="copy-llms">Copy llms.txt</button>
-        <button class="copy" id="dl-llms">Download</button>
+      <h3>The 3 questions we asked <span>These are the questions a shopper asks before buying.</span></h3>
+      <div class="answers" id="answers"></div>
+      <p class="engine-note" id="engine-note"></p>
+    </div>
+
+    <details class="advanced">
+      <summary>Advanced (optional): hand AI a file about your brand</summary>
+      <p>Some AI crawlers look for a small text file called <code>llms.txt</code> at the root of your site (like <code>yoursite.com/llms.txt</code>). It lists your brand, what you sell, your key facts and your main pages in plain text — so an AI assistant can quote you correctly. It's optional, and it works best once the 3 fixes above are done. Copy the draft, fill in the blanks, and upload it.</p>
+      <div class="adv-actions">
+        <button class="copy" id="copy-llms">Copy the file</button>
+        <button class="copy" id="dl-llms">Download llms.txt</button>
       </div>
       <pre class="llms" id="llms-text"></pre>
-    </div>
+    </details>
   </div>
 </div>
 
@@ -365,24 +477,24 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 <section id="how">
   <div class="wrap">
     <div class="sec-head">
-      <h2>What we actually measure</h2>
-      <p>Not keyword rankings. The answers buyers read before they ever open a search result.</p>
+      <h2>How it works</h2>
+      <p>Three questions, one page of answers. No setup, no signup.</p>
     </div>
     <div class="how">
       <div class="card">
         <div class="k">1</div>
-        <h3>Three buyer-intent prompts</h3>
-        <p>“Best {category} brands in 2026”, the alternatives question, and “is {brand} worth buying?” — the three shapes that decide a purchase shortlist.</p>
+        <h3>Type your brand</h3>
+        <p>Brand name, website, and what you sell — in the words a shopper would use, like “sustainable running shoes”.</p>
       </div>
       <div class="card">
         <div class="k">2</div>
-        <h3>Mention, rank, share of voice</h3>
-        <p>We parse each answer for your brand, its position in the ranked list, and every competitor named next to you. That becomes your 0–100 AEO score.</p>
+        <h3>We ask AI what your customers ask</h3>
+        <p>“What are the best sustainable running shoes in 2026?” — plus two more questions people ask right before they buy.</p>
       </div>
       <div class="card">
         <div class="k">3</div>
-        <h3>Fixes, not dashboards</h3>
-        <p>Comparison page, schema markup, llms.txt, third-party listicles — the changes that make an answer engine able to cite you.</p>
+        <h3>See who got picked — and how to fix it</h3>
+        <p>Your score, the rivals AI named instead, and three fixes you can publish this week to get on the list.</p>
       </div>
     </div>
   </div>
@@ -392,39 +504,39 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 <section id="pricing" style="background:linear-gradient(180deg,transparent,rgba(13,19,26,.55),transparent)">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Track this every week</h2>
-      <p>The free scan is a snapshot. Plans keep the snapshot, the history and the competitors.</p>
+      <h2>Keep checking every week</h2>
+      <p>The free check is a snapshot. Plans watch it for you and tell you when you slip off the list.</p>
     </div>
     <div class="plans">
       <div class="plan">
         <h3>Starter</h3>
         <div class="price">$19<small>/mo</small></div>
-        <div style="color:var(--dim);font-size:13px">For one brand that lives on AI answers</div>
+        <div class="for">For one brand that wants to stay on AI's list</div>
         <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> 15 prompts tracked per day</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> ChatGPT, Gemini &amp; Perplexity answers</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Competitor share-of-voice tracking</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> AI referral traffic tagging</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Weekly email digest</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Checked every week, not just once</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> ChatGPT, Gemini and Perplexity answers</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> See who AI recommends instead of you</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Email alert when you drop off the list</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Weekly summary in your inbox</li>
         </ul>
-        <button class="btn btn-primary" data-open-lead="starter">Start free trial</button>
+        <button class="btn btn-primary" data-open-lead="starter">Join the waitlist</button>
       </div>
       <div class="plan best">
         <span class="tag">Agencies</span>
         <h3>Agency</h3>
         <div class="price">$49<small>/mo</small></div>
-        <div style="color:var(--dim);font-size:13px">For the person who reports to five clients</div>
+        <div class="for">For the person reporting to five clients</div>
         <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> 5 brands in one workspace</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> White-label PDF reports</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Everything in Starter, per brand</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Client-ready benchmark against 5 rivals</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> 5 brands in one place</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Client-ready PDF reports with your logo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Everything in Starter, for each brand</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Each client compared with 5 rivals</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Priority support</li>
         </ul>
-        <button class="btn" data-open-lead="agency">Start free trial</button>
+        <button class="btn" data-open-lead="agency">Join the waitlist</button>
       </div>
     </div>
-    <p class="plan-note">Launching soon — trials are invitation-only for the first cohort. Free scan stays free.</p>
+    <p class="plan-note">Launching soon — the first cohort joins from the waitlist. The free check stays free.</p>
   </div>
 </section>
 
@@ -433,11 +545,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
   <div class="wrap">
     <div class="sec-head"><h2>Questions</h2></div>
     <div class="faq">
-      <details><summary>Is this just an SEO tool?</summary><p>No. SEO tracks positions in a list of links. AEO tracks whether an AI assistant puts your brand in a written recommendation — the answer a buyer reads before clicking anything. The signals that get you cited (comparison pages, structured facts, third-party round-ups) are different from the ones that win blue links.</p></details>
-      <details><summary>Which AI engines do you measure?</summary><p>The free scan asks a live Gemini model the three buyer questions and reads its answer the way a shopper would. The Starter plan adds ChatGPT and Perplexity so you see where the answers disagree.</p></details>
-      <details><summary>Why do results change between runs?</summary><p>AI answers are sampled, not indexed. Two runs can rank you differently. That variance is the signal: brands mentioned consistently are the ones models actually trust. Paid plans track it over time instead of once.</p></details>
-      <details><summary>Do you store my email?</summary><p>Only if you type it, and only to send the report and launch news. We do not sell it, and every email has a one-click unsubscribe. Scans run without an email.</p></details>
-      <details><summary>How many free scans do I get?</summary><p>Five per hour and thirty per day per network address — enough to test your brand and a client's. The limit protects the shared AI quota.</p></details>
+      <details><summary>Is this just an SEO tool?</summary><p>No. SEO is about where your link sits in a list of search results. This is about whether an AI assistant says your brand name when someone asks it what to buy — the answer a shopper reads before clicking anything. The things that get you named (clear facts, comparison pages, mentions in review round-ups) are different from what wins blue links.</p></details>
+      <details><summary>Which AI do you check?</summary><p>The free check asks a live Gemini model the three questions and reads the answer the way a shopper would. The Starter plan adds ChatGPT and Perplexity so you can see where they disagree.</p></details>
+      <details><summary>Why do the results change between checks?</summary><p>AI answers are generated fresh each time, not read from an index. Two checks can rank you differently. The brands that show up again and again are the ones AI actually trusts — that's why the paid plans track it over time.</p></details>
+      <details><summary>Do you store my email?</summary><p>Only if you type it, and only to send you the result and launch news. We don't sell it, and every email has a one-click unsubscribe. The check itself runs without an email.</p></details>
+      <details><summary>How many free checks do I get?</summary><p>Five per hour and thirty per day per network — enough to test your brand and a client's. The limit protects the shared AI quota.</p></details>
     </div>
   </div>
 </section>
@@ -465,11 +577,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 <div class="modal" id="lead-modal">
   <div class="modal-box">
     <button class="modal-close" data-close>×</button>
-    <h3 id="lead-title">Get the full report</h3>
-    <p id="lead-sub">We'll email the PDF-ready report and the llms.txt draft. No spam, unsubscribe anytime.</p>
+    <h3 id="lead-title">Email me this result</h3>
+    <p id="lead-sub">We'll send the result and the fixes in one email. No spam, unsubscribe anytime.</p>
     <form id="lead-form">
       <div class="field">
-        <label for="lead-email">Work email</label>
+        <label for="lead-email">Your email</label>
         <input id="lead-email" type="email" name="email" placeholder="you@yourbrand.com" required>
       </div>
       <div class="field">
@@ -529,21 +641,23 @@ function toastCopy(btn, text) {
   }
 }
 
+const RUN_LABEL = 'Check my brand — free <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
 /* ------------------------------------------------------------------ scan */
 $('#scan-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = $('#run-btn'), err = $('#err'), prog = $('#progress');
   const brand = $('#brand').value.trim(), domain = $('#domain').value.trim(), category = $('#category').value.trim();
   err.classList.remove('on');
-  if (!brand || !domain || !category) return showErr('Fill in brand, domain and category — all three are used in the questions.');
+  if (!brand || !domain || !category) return showErr('Fill in your brand, your website and what you sell — all three go into the questions.');
 
   const base = await discoverApi();
-  if (!base) return showErr('The diagnostic engine is not reachable right now (API endpoint missing). Please try again in a minute.');
+  if (!base) return showErr('The AI engine is not reachable right now. Please try again in a minute.');
 
   prog.classList.add('on');
   $('#pg1').textContent = category;
   $$('.step').forEach((s, i) => { s.className = 'step' + (i === 0 ? ' active' : ''); s.querySelector('.spin').style.opacity = i === 0 ? '1' : '.35'; });
-  btn.disabled = true; btn.textContent = 'Asking AI assistants…';
+  btn.disabled = true; btn.textContent = 'Asking AI…';
   const t1 = setTimeout(() => markStep(1), 6000);
   const t2 = setTimeout(() => markStep(2), 13000);
 
@@ -557,24 +671,24 @@ $('#scan-form').addEventListener('submit', async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
       const msg = data.error === 'rate_limited'
-        ? (data.message || 'Free scan limit reached for your network. Try again a bit later.')
+        ? (data.message || 'You have used the free checks for now. Try again a bit later.')
         : data.error === 'busy' ? (data.message || 'The engine is busy. Try again in a minute.')
-        : data.error === 'invalid_input' ? (data.message || 'Please check the brand, domain and category.')
-        : 'The scan failed on the engine side' + (data.error ? ' (' + data.error + ')' : '') + '. Please try again.';
+        : data.error === 'invalid_input' ? (data.message || 'Please check your brand, website and what you sell.')
+        : 'The check failed on our side' + (data.error ? ' (' + data.error + ')' : '') + '. Please try again.';
       throw new Error(msg);
     }
     markStep(3);
     state.scan = data;
     render(data);
   } catch (ex) {
-    const m = ex.name === 'AbortError' ? 'The scan timed out. AI engines were slow — please run it again.'
-      : (ex.message || 'Network error reaching the AEO engine.');
+    const m = ex.name === 'AbortError' ? 'The check timed out — AI was slow. Please run it again.'
+      : (ex.message || 'Network error reaching the AI engine.');
     showErr(m);
   } finally {
     clearTimeout(t1); clearTimeout(t2);
     prog.classList.remove('on');
     btn.disabled = false;
-    btn.innerHTML = 'Run free AEO scan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    btn.innerHTML = RUN_LABEL;
   }
 });
 
@@ -589,11 +703,8 @@ function showErr(msg) { const e = $('#err'); e.textContent = msg; e.classList.ad
 /* ------------------------------------------------------------------ render */
 function render(d) {
   $('#results').classList.add('on');
-  $('#res-title').textContent = d.brand + ' — AEO report';
-  $('#res-sub').textContent = `${d.category} · ${d.domain} · generated ${new Date(d.generated_at).toLocaleString()}`;
-  $('#engine-note').textContent = d.grounded
-    ? 'engine: ' + d.engine + ' · grounded web citations'
-    : 'engine: ' + d.engine + ' · answer text only (web citations unavailable in the free engine tier)';
+  $('#res-title').textContent = d.brand + ' — your AI check';
+  $('#res-sub').textContent = `${d.category} · ${d.domain} · checked ${new Date(d.generated_at).toLocaleString()}`;
 
   // ring
   const ring = $('#ring-fg'), num = $('#score-num');
@@ -611,34 +722,41 @@ function render(d) {
   chip.style.background = colors[0]; chip.style.color = colors[1]; chip.style.border = '1px solid ' + colors[2];
 
   const b = d.breakdown;
-  $('#bars').innerHTML = [
-    ['Brand mentions', b.mention, 40, `${b.mentioned_in}/${b.prompts}`],
-    ['Avg. position', b.rank, 30, ''],
-    ['Share of voice', b.share_of_voice, 15, ''],
-    ['Prominence', b.prominence, 15, '']
-  ].map(([label, val, max, note]) => `
-    <div class="bar-row"><span>${esc(label)}</span>
-      <span class="bar"><i data-w="${Math.max(2, Math.min(100, val / max * 100)).toFixed(0)}"></i></span>
-      <b>${val}${note ? '<span style="color:#4a5a6b;font-weight:400"> ' + esc(note) + '</span>' : ''}</b></div>`).join('');
-  requestAnimationFrame(() => $$('#bars .bar i').forEach(el => el.style.width = el.dataset.w + '%'));
+  const ranks = d.results.map(r => r.rank).filter(Boolean);
+  const best = ranks.length ? Math.min(...ranks) : null;
+  const early = b.prompts ? Math.round(b.prominence / 15 * b.prompts) : 0;
+  const rivalHits = d.competitors.reduce((a, c) => a + c.mentions, 0);
 
-  // share of voice
-  const totalMentions = d.competitors.reduce((a, c) => a + c.mentions, 0) + (b.mentioned_in || 0);
+  $('#score-line').textContent = b.mentioned_in === 0
+    ? `AI didn't name ${d.brand} in any of the ${b.prompts} answers. That's fixable — see the 3 steps below.`
+    : b.mentioned_in === b.prompts
+      ? `AI named ${d.brand} in all ${b.prompts} answers. You're on the list — now hold the spot.`
+      : `AI named ${d.brand} in ${b.mentioned_in} of ${b.prompts} answers. Every shopper who asks gets a coin flip.`;
+
+  $('#bars').innerHTML = [
+    ['Answers that named you', `${b.mentioned_in} of ${b.prompts}`],
+    ['Best spot you got', best ? '#' + best : 'not listed'],
+    ['Rival brands named', String(rivalHits)],
+    ['Named in the first lines', `${early} of ${b.prompts}`]
+  ].map(([label, val]) => `<div class="stat"><span>${esc(label)}</span><b>${esc(val)}</b></div>`).join('');
+
+  // who AI recommended instead
+  const totalMentions = rivalHits + (b.mentioned_in || 0);
   const rows = [{ name: d.brand, mentions: b.mentioned_in, you: true }, ...d.competitors].slice(0, 9);
   const maxM = Math.max(1, ...rows.map(r => r.mentions));
   $('#sov').innerHTML = rows.map(r => `
-    <div class="bar-row"><span style="${r.you ? 'color:#5eead4;font-weight:700' : ''}">${esc(r.name)}</span>
+    <div class="bar-row"><span style="${r.you ? 'color:#5eead4;font-weight:700' : ''}">${esc(r.name)}${r.you ? ' (you)' : ''}</span>
       <span class="bar"><i data-w="${(r.mentions / maxM * 100).toFixed(0)}" style="${r.you ? 'background:linear-gradient(90deg,#a78bfa,#5eead4)' : ''}"></i></span>
       <b>${r.mentions}</b></div>`).join('');
   requestAnimationFrame(() => $$('#sov .bar i').forEach(el => el.style.width = el.dataset.w + '%'));
   $('#sov-note').textContent = totalMentions
-    ? `Your brand appears in ${b.mentioned_in} of ${b.prompts} answers; competitors appear ${totalMentions - b.mentioned_in} times in total.`
-    : 'No mentions found in this run.';
+    ? `Your brand was named ${b.mentioned_in} time${b.mentioned_in === 1 ? '' : 's'}; other brands were named ${rivalHits} time${rivalHits === 1 ? '' : 's'} in total.`
+    : 'No brand names were found in this run.';
 
-  // answers
+  // the questions + answers
   $('#answers').innerHTML = d.results.map((r, i) => {
     const verdict = r.mentioned
-      ? `<span class="chip yes">Recommended${r.rank ? ' #' + r.rank : ''}</span>`
+      ? `<span class="chip yes">Recommended${r.rank ? ' — #' + r.rank : ''}</span>`
       : `<span class="chip no">Not mentioned</span>`;
     const names = (r.listed_brands || []).map(nm => {
       const mine = nm.toLowerCase().replace(/[^a-z0-9]/g, '').includes(d.brand.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6));
@@ -649,13 +767,17 @@ function render(d) {
       : '';
     return `<div class="ans">
       <div class="ans-top"><div class="q">${i + 1}. ${esc(r.query)}</div>${verdict}</div>
-      <div class="names">${names || '<span class="name">no brand list parsed</span>'}</div>
+      <div class="names">${names || '<span class="name">no brand list found</span>'}</div>
       ${srcs}
-      <details><summary>Show the AI answer ▾</summary><div class="ans-text">${esc(r.answer || '(no answer returned: ' + (r.error || 'empty') + ')')}</div></details>
+      <details><summary>Read the full AI answer ▾</summary><div class="ans-text">${esc(r.answer || '(no answer returned: ' + (r.error || 'empty') + ')')}</div></details>
     </div>`;
   }).join('');
 
-  // fixes
+  $('#engine-note').textContent = (d.grounded
+    ? `Answered by ${d.engine} with live web sources.`
+    : `Answered by ${d.engine}, a ChatGPT-class AI assistant. Web sources aren't available on the free engine yet.`) + ' AI answers change between runs, so a second check can score differently.';
+
+  // 3 simple fixes
   $('#fixes').innerHTML = d.fixes.map((f, i) => `
     <div class="fix"><span class="n">0${i + 1}</span>
       <h4>${esc(f.title)}</h4>
@@ -684,10 +806,10 @@ $$('[data-open-lead]').forEach(el => el.addEventListener('click', (e) => {
   e.preventDefault();
   leadContext.plan = ['starter', 'agency'].includes(el.dataset.openLead) ? el.dataset.openLead : '';
   leadContext.source = el.dataset.openLead;
-  $('#lead-title').textContent = leadContext.plan ? 'Start your free trial' : 'Get the full report';
+  $('#lead-title').textContent = leadContext.plan ? 'Get on the waitlist' : 'Email me this result';
   $('#lead-sub').textContent = leadContext.plan
-    ? 'Trials are invitation-only for the first cohort. Leave your email and we open yours first.'
-    : "We'll email the report and the llms.txt draft. No spam, unsubscribe anytime.";
+    ? 'The first cohort joins from the waitlist. Leave your email and we open yours first.'
+    : "We'll email the result and the 3 fixes in one email. No spam, unsubscribe anytime.";
   if (state.scan && !$('#lead-brand').value) $('#lead-brand').value = state.scan.brand;
   $('#lead-ok').classList.remove('on');
   openModal('#lead-modal');
@@ -724,26 +846,26 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal
 const LEGAL = {
   terms: { title: 'Terms of Service', body: `
     <p><b>Last updated: December 2026.</b></p>
-    <h4>1. The service</h4><p>AEORankLab ("we", "us") provides a diagnostic that queries third-party AI models with buyer-intent questions and reports whether a brand is mentioned. The free scan is provided as-is, without registration.</p>
-    <h4>2. No guarantee of ranking</h4><p>AI answers are generated by third-party models and vary between runs, models and regions. A score, mention or recommended fix is an estimate of visibility at the time of the scan. We do not guarantee that any search or AI platform will mention, rank or cite your brand.</p>
-    <h4>3. Acceptable use</h4><p>You may scan brands you own or are authorised to analyse; you may not use the service to overload it, to resell scan output as your own sub-service, or to scan in a manner that violates a third party's rights. Rate limits (currently 5 scans per hour and 30 per day per address) apply.</p>
+    <h4>1. The service</h4><p>AEORankLab ("we", "us") provides a diagnostic that queries third-party AI models with buyer-intent questions and reports whether a brand is mentioned. The free check is provided as-is, without registration.</p>
+    <h4>2. No guarantee of ranking</h4><p>AI answers are generated by third-party models and vary between runs, models and regions. A score, mention or recommended fix is an estimate of visibility at the time of the check. We do not guarantee that any search or AI platform will mention, rank or cite your brand.</p>
+    <h4>3. Acceptable use</h4><p>You may check brands you own or are authorised to analyse; you may not use the service to overload it, to resell check output as your own sub-service, or to check in a manner that violates a third party's rights. Rate limits (currently 5 checks per hour and 30 per day per address) apply.</p>
     <h4>4. Third-party content</h4><p>Answers and any cited sources are produced by third-party AI providers and websites. Brand names shown belong to their owners and appear only for nominative comparison.</p>
-    <h4>5. Liability</h4><p>The service is provided without warranties. To the maximum extent permitted by law, our total liability for any claim relating to the service is limited to the amount you paid us in the twelve months before the claim (for the free scan: zero).</p>
+    <h4>5. Liability</h4><p>The service is provided without warranties. To the maximum extent permitted by law, our total liability for any claim relating to the service is limited to the amount you paid us in the twelve months before the claim (for the free check: zero).</p>
     <h4>6. Changes</h4><p>We may change these terms or the service; material changes will be posted on this page with a new date. Continued use after a change constitutes acceptance.</p>
     <h4>7. Contact</h4><p>Questions: hello@aeoranklab.com</p>` },
   privacy: { title: 'Privacy Policy', body: `
     <p><b>Last updated: December 2026.</b></p>
     <h4>What we collect</h4>
-    <p>· <b>Scan inputs</b>: the brand name, domain and category you type. Stored to generate and store your report.</p>
+    <p>· <b>What you type</b>: the brand name, website and category you enter. Stored to generate and store your result.</p>
     <p>· <b>Network data</b>: your IP address is stored in a counter to enforce rate limits, and is deleted after 48 hours.</p>
-    <p>· <b>Email</b>: only if you submit it. Used to send the report you asked for and, if you opted in for a trial, launch news. Never sold.</p>
+    <p>· <b>Email</b>: only if you submit it. Used to send the result you asked for and, if you joined the waitlist, launch news. Never sold.</p>
     <p>· <b>No tracking cookies</b> are set by this site. We do not run advertising pixels.</p>
-    <h4>How the diagnostic works</h4>
-    <p>Your brand name, domain and category are sent to a third-party AI model provider (Google Gemini) to produce the answers we analyse. The text we send does not include your email or any personal data about you.</p>
+    <h4>How the check works</h4>
+    <p>Your brand name, website and category are sent to a third-party AI model provider (Google Gemini) to produce the answers we analyse. The text we send does not include your email or any personal data about you.</p>
     <h4>Where data lives</h4>
-    <p>Scan records and emails are stored in a database on a server operated by us. Access is restricted to the operators of the service.</p>
+    <p>Check records and emails are stored in a database on a server operated by us. Access is restricted to the operators of the service.</p>
     <h4>Retention</h4>
-    <p>Rate-limit counters: 48 hours. Scan records: up to 90 days. Email leads: until you ask us to delete them.</p>
+    <p>Rate-limit counters: 48 hours. Check records: up to 90 days. Email leads: until you ask us to delete them.</p>
     <h4>Your rights</h4>
     <p>You can ask us to export or delete the data we hold about you by emailing hello@aeoranklab.com. We answer within 30 days. If you are in the EU/UK, you may also complain to your local data protection authority.</p>
     <h4>Contact</h4><p>hello@aeoranklab.com</p>` }
