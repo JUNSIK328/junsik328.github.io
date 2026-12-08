@@ -494,8 +494,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 
 <script>
 /* ------------------------------------------------------------------ config */
-const API_BASE = (new URLSearchParams(location.search).get('api')
-  || localStorage.getItem('aeo_api') || '').replace(/\/$/, '');
+const API_BASE = (new URLSearchParams(location.search).get('api') || '').replace(/\/$/, '');
 
 const state = { scan: null, apiBase: API_BASE };
 
@@ -505,7 +504,7 @@ async function discoverApi() {
     const r = await fetch('api.json?ts=' + Date.now(), { cache: 'no-store' });
     if (r.ok) {
       const j = await r.json();
-      if (j && j.base) { state.apiBase = String(j.base).replace(/\/$/, ''); localStorage.setItem('aeo_api', state.apiBase); }
+      if (j && j.base) state.apiBase = String(j.base).replace(/\/$/, '');
     }
   } catch (e) { /* keep empty → clear error below */ }
   return state.apiBase;
