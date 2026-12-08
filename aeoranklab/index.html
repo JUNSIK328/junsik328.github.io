@@ -125,7 +125,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
 .ring .of{font-size:12px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
 .grade{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
 .bars{display:grid;gap:11px;font-size:13px}
-.bar-row{display:grid;grid-template-columns:104px 1fr 38px;align-items:center;gap:10px;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:100px 1fr 48px;align-items:center;gap:10px;color:var(--muted)}
 .bar{height:7px;border-radius:99px;background:#141e27;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--cyan));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .bar-row b{text-align:right;font-weight:600;color:#c7d5e3;font-size:12.5px}
@@ -613,7 +613,7 @@ function render(d) {
 
   const b = d.breakdown;
   $('#bars').innerHTML = [
-    ['Brand mentions', b.mention, 40, `${b.mentioned_in}/${b.prompts} answers`],
+    ['Brand mentions', b.mention, 40, `${b.mentioned_in}/${b.prompts}`],
     ['Avg. position', b.rank, 30, ''],
     ['Share of voice', b.share_of_voice, 15, ''],
     ['Prominence', b.prominence, 15, '']
