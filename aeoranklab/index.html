@@ -767,7 +767,7 @@ function render(d) {
       : '';
     return `<div class="ans">
       <div class="ans-top"><div class="q">${i + 1}. ${esc(r.query)}</div>${verdict}</div>
-      <div class="names">${names || '<span class="name">no brand list found</span>'}</div>
+      <div class="names">${names || '<span class="name">no brands listed in this answer</span>'}</div>
       ${srcs}
       <details><summary>Read the full AI answer ▾</summary><div class="ans-text">${esc(r.answer || '(no answer returned: ' + (r.error || 'empty') + ')')}</div></details>
     </div>`;
