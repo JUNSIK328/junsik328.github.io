@@ -155,7 +155,7 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
 .res-head h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .res-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .grid{display:grid;gap:16px}
-.g2{grid-template-columns:340px 1fr}
+.g2{grid-template-columns:340px 1fr;align-items:start}
 .card{background:linear-gradient(180deg,#0e151d,#0a1017);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 .card h3{margin:0 0 14px;font-size:15.5px;letter-spacing:.01em;color:#dbe6f0}
 .card h3 span{display:block;margin-top:3px;color:var(--dim);font-weight:400;font-size:12.5px;line-height:1.5}
@@ -220,9 +220,9 @@ pre.llms{background:#070d12;border:1px solid var(--line);border-radius:12px;padd
 /* advanced */
 .advanced{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,#0d131a,#0a1017);padding:16px 19px}
 .advanced>summary{font-size:14px;color:#cfdae6;font-weight:600;display:flex;align-items:center;gap:8px;margin:0}
-.advanced>summary::after{content:"Optimal for later";margin-left:auto;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+.advanced>summary::after{content:"Optional";margin-left:auto;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-weight:600}
-.advanced[open]>summary::after{content:"Open"}
+.advanced[open]>summary::after{content:"Optional"}
 .advanced p{margin:12px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6}
 .adv-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 
