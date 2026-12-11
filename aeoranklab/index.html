@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEORankLab — Does ChatGPT recommend your brand?</title>
+<title>AEORankLab — Does AI recommend your brand?</title>
 <meta name="description" content="Free check: see whether AI assistants recommend your brand when shoppers ask what to buy, which competitors they name instead, and the 3 simple fixes that get you picked.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Does ChatGPT recommend your brand?">
+<meta property="og:title" content="Does AI recommend your brand?">
 <meta property="og:description" content="More shoppers ask AI before they buy. Check in about 30 seconds whether AI recommends you — or your competitors — and get 3 simple fixes.">
 <meta property="og:url" content="https://junsik328.github.io/aeoranklab/">
 <meta property="og:site_name" content="AEORankLab">
@@ -156,6 +156,16 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--mint) 10%,var(--
 .err{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;background:rgba(251,113,133,.08);
   border:1px solid rgba(251,113,133,.3);color:#fecdd3;font-size:14px}
 .err.on{display:block}
+
+/* ---------- result lead + share ---------- */
+.res-lead{border:1px solid rgba(94,234,212,.4);background:linear-gradient(90deg,rgba(94,234,212,.1),rgba(34,211,238,.05));border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.res-lead h3{margin:0 0 4px;font-size:16px}
+.res-lead p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.res-lead form{display:flex;gap:10px;flex-wrap:wrap}
+.res-lead input{flex:1 1 220px;background:#080d12;border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--text);font-size:15px;outline:none}
+.res-lead input:focus{border-color:rgba(94,234,212,.55)}
+.res-lead .ok-msg{margin-top:10px}
+.share-row{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ---------- results ---------- */
 #results{display:none;padding:26px 0 10px}
@@ -332,11 +342,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
     <div class="hero-copy">
       <span class="eyebrow"><span class="dot"></span> Free AI shopping check</span>
       <h1>Does AI <em>recommend your brand?</em></h1>
-      <p class="sub">More people now ask ChatGPT what to buy instead of scrolling Google. Type your brand below and see in about 30 seconds whether AI recommends <b>you</b> — or names your competitors instead.</p>
+      <p class="sub">More people now ask AI what to buy instead of scrolling Google. Type your brand below and see in about 30 seconds whether AI recommends <b>you</b> — or names your competitors instead.</p>
       <div class="proof">
         <span><span class="dot"></span> Free, no signup</span>
         <span><span class="dot"></span> 3 real buyer questions</span>
         <span><span class="dot"></span> Results in ~30s</span>
+        <span><span class="dot"></span> Free check runs on Gemini</span>
       </div>
 
       <!-- scan -->
@@ -361,6 +372,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
             </button>
           </div>
           <p class="hint">Try <code>Allbirds · allbirds.com · sustainable running shoes</code> — or your own brand.</p>
+          <p class="hint">No signup. Your score, the rivals AI named, and the 3 fixes — free, in about 30 seconds.</p>
         </form>
 
         <div class="progress" id="progress">
@@ -427,10 +439,22 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
         <h2 id="res-title">Your AI check</h2>
         <p id="res-sub"></p>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="share-row">
         <button class="btn btn-sm" id="rescan">Check another brand</button>
+        <button class="btn btn-sm" id="copy-result">Copy my result</button>
+        <button class="btn btn-sm" id="share-x">Share on X</button>
         <button class="btn btn-sm btn-primary" data-open-lead="report">Email me this result</button>
       </div>
+    </div>
+
+    <div class="res-lead" id="res-lead">
+      <h3>Get the full result in your inbox</h3>
+      <p>Your score, the 3 fixes and the llms.txt draft — in one email. Plus a reminder to recheck in 7 days. No spam, unsubscribe anytime.</p>
+      <form id="result-lead-form">
+        <input id="result-lead-email" type="email" placeholder="you@yourbrand.com" required>
+        <button class="btn btn-primary" id="result-lead-submit" type="submit">Send me the full result</button>
+      </form>
+      <div class="ok-msg" id="result-lead-ok"></div>
     </div>
 
     <div class="grid g2" style="margin-bottom:16px">
@@ -545,7 +569,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
         <button class="btn" data-open-lead="agency">Join the waitlist</button>
       </div>
     </div>
-    <p class="plan-note">Launching soon — the first cohort joins from the waitlist. The free check stays free.</p>
+    <p class="plan-note">Launching soon — the first cohort joins from the waitlist. No payment now. The free check stays free.</p>
   </div>
 </section>
 
@@ -618,6 +642,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--dim);fon
 const API_BASE = (new URLSearchParams(location.search).get('api') || '').replace(/\/$/, '');
 
 const state = { scan: null, apiBase: API_BASE };
+/* UTM / source capture: where the visitor came from (Product Hunt, X, etc.) */
+const _q = new URLSearchParams(location.search);
+const UTM = { source: _q.get('utm_source') || '', medium: _q.get('utm_medium') || '', campaign: _q.get('utm_campaign') || '' };
+function leadPayload(extra) { return Object.assign({ utm_source: UTM.source, utm_medium: UTM.medium, utm_campaign: UTM.campaign }, extra); }
 
 async function discoverApi() {
   if (state.apiBase) return state.apiBase;
@@ -809,6 +837,34 @@ function render(d) {
 
 $('#rescan').onclick = () => { $('#scan').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#brand').focus(), 400); };
 
+/* inline result lead form (same endpoint as the modal) */
+$('#result-lead-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#result-lead-email').value.trim();
+  const ok = $('#result-lead-ok'), btn = $('#result-lead-submit');
+  if (!/^[^@\s]+@[^@\s.]+\.[^@\s]{2,}$/.test(email)) { ok.textContent = 'That email looks off — check it and try again.'; ok.classList.add('on'); return; }
+  const base = await discoverApi();
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const res = await fetch(base + '/api/aeo/lead', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(leadPayload({ email, brand: state.scan ? state.scan.brand : '', plan: '', source: 'result-inline' }))
+    });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.ok) { ok.textContent = j.duplicate ? "You're already on the list — we'll be in touch." : "You're in. Check your inbox."; ok.classList.add('on'); }
+    else { ok.textContent = j.error === 'rate_limited' ? 'Too many submissions from this network. Try later.' : 'Could not save that — please try again.'; ok.classList.add('on'); }
+  } catch (ex) { ok.textContent = 'Network error — please try again in a moment.'; ok.classList.add('on'); }
+  finally { btn.disabled = false; btn.textContent = 'Send me the full result'; }
+});
+
+/* share my result: copy + X */
+function resultSummary() {
+  const d = state.scan; if (!d) return '';
+  return `My brand ${d.brand} scored ${d.score}/100 on AEORankLab — AI named us in ${d.breakdown.mentioned_in} of ${d.breakdown.prompts} answers. Check yours free: https://junsik328.github.io/aeoranklab/`;
+}
+$('#copy-result').onclick = (e) => toastCopy(e.currentTarget, resultSummary());
+$('#share-x').onclick = () => window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(resultSummary()), '_blank', 'noopener');
+
 /* ------------------------------------------------------------------ leads */
 let leadContext = { plan: '', source: 'site' };
 $$('[data-open-lead]').forEach(el => el.addEventListener('click', (e) => {
@@ -835,7 +891,7 @@ $('#lead-form').addEventListener('submit', async (e) => {
   try {
     const res = await fetch(base + '/api/aeo/lead', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, brand, plan: leadContext.plan, source: leadContext.source })
+      body: JSON.stringify(leadPayload({ email, brand, plan: leadContext.plan, source: leadContext.source }))
     });
     const j = await res.json().catch(() => ({}));
     if (res.ok && j.ok) { ok.textContent = j.duplicate ? "You're already on the list — we'll be in touch." : "You're in. Check your inbox."; ok.style.borderColor = ''; ok.classList.add('on'); $('#lead-form').reset(); }
