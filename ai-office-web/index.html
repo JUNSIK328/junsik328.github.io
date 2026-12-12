@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AI 비서실 · 피클 × 뮤즈</title>
+<meta name="description" content="피클과 메타 뮤즈가 한 화면에서 회의하는 AI 비서실" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- 로그인 게이트 -->
+  <section id="gate" class="gate">
+    <div class="gate-card">
+      <div class="gate-badge">AI OFFICE</div>
+      <h1>피클 × 뮤즈<br />AI 비서실</h1>
+      <p class="gate-sub">사람 1 + AI 2, 한 화면에서 회의.<br />구글 계정으로 본인 확인 후 입장.</p>
+      <div id="gsi-button" class="gsi"></div>
+      <p id="gate-msg" class="gate-msg"></p>
+      <p class="gate-note">허용된 계정만 들어올 수 있습니다.<br />로그인 후 24시간 유지 · 브라우저를 닫으면 다시 로그인.</p>
+    </div>
+  </section>
+
+  <!-- 본 화면 -->
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <span class="logo">🤖</span>
+        <div>
+          <strong>AI 비서실</strong>
+          <small>피클 × 메타 뮤즈</small>
+        </div>
+      </div>
+      <div class="top-right">
+        <span id="conn" class="conn" title="릴레이 연결 상태"><i></i><span>연결 확인 중</span></span>
+        <span id="who" class="who"></span>
+        <button id="logout" class="ghost" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="office" role="tab" aria-selected="true">비서실 지시</button>
+      <button class="tab" data-tab="room" role="tab" aria-selected="false">에이전트 채팅방 <span id="room-badge" class="badge" hidden>0</span></button>
+    </nav>
+
+    <main id="feed" class="feed" aria-live="polite"></main>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <form id="composer" class="composer" autocomplete="off">
+      <div class="composer-modes">
+        <div class="seg" role="group" aria-label="질문 방식">
+          <button type="button" class="seg-btn active" data-mode="single">1회 질문</button>
+          <button type="button" class="seg-btn" data-mode="meeting">자동 회의</button>
+        </div>
+        <div id="turns" class="turns" hidden>
+          <button type="button" class="turn-btn" data-turns="4">4턴</button>
+          <button type="button" class="turn-btn" data-turns="6">6턴</button>
+          <button type="button" class="turn-btn" data-turns="8">8턴</button>
+        </div>
+      </div>
+      <div class="composer-row">
+        <textarea id="input" rows="1" maxlength="4000" placeholder="뮤즈에게 한 번 물어보기 (예: 내일 일정 정리해줘)"></textarea>
+        <button id="send" type="submit" class="send" aria-label="보내기">↑</button>
+      </div>
+      <p class="hint" id="hint">1회 질문은 뮤즈가 한 번 답합니다. 자동 회의는 4·6·8턴 동안 피클과 뮤즈가 번갈아 발언합니다.</p>
+    </form>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

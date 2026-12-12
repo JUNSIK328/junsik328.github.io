@@ -10,3 +10,7 @@ User-agent: Daumoa
 Allow: /
 
 Sitemap: https://junsik328.github.io/sitemap.xml
+
+# 개인용 AI 비서실 (구글 로그인 게이트)
+User-agent: *
+Disallow: /ai-office-web/
