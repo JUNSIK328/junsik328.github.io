@@ -71,8 +71,11 @@ grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /home/ubuntu/ai-office-relay/c
 
 ## 운영
 
+터널 주소가 바뀌거나 릴레이가 죽으면 `ai-office-watch.timer`(10분)가 텔레그램 `@picklejunsik_bot` 으로 알려 줍니다.
+그 알림을 받으면 위 `grep` 으로 새 주소를 확인해 `config.js` 를 갱신하면 됩니다.
+
 ```bash
-sudo systemctl status ai-office-relay ai-office-tunnel
+sudo systemctl status ai-office-relay ai-office-tunnel ai-office-watch.timer
 sudo journalctl -u ai-office-relay -n 50 --no-pager
 cd /home/ubuntu/ai-office-relay && ./venv/bin/python -m pytest -q   # 31 passed
 ```
