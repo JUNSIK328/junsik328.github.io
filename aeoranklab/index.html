@@ -680,6 +680,32 @@ function toastCopy(btn, text) {
 
 const RUN_LABEL = 'Check my brand — free <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
+/* One scan request with a single retry. When the tunnel drops or Cloudflare
+   answers with its own error page, the browser reports a bare "Failed to fetch"
+   and a second attempt a moment later usually gets through. */
+async function requestScan(base, payload) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), attempt === 0 ? 70000 : 30000);
+    try {
+      const res = await fetch(base + '/api/aeo/scan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), signal: ctl.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    } catch (ex) {
+      lastErr = ex;
+      if ((ex && ex.name) === 'AbortError' || attempt === 1) break;
+      await new Promise(r => setTimeout(r, 1500));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr || new Error('network');
+}
+
 /* ------------------------------------------------------------------ scan */
 $('#scan-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -699,13 +725,7 @@ $('#scan-form').addEventListener('submit', async (e) => {
   const t2 = setTimeout(() => markStep(2), 13000);
 
   try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 130000);
-    const res = await fetch(base + '/api/aeo/scan', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ brand, domain, category }), signal: ctl.signal
-    }).finally(() => clearTimeout(timer));
-    const data = await res.json().catch(() => ({}));
+    const { res, data } = await requestScan(base, { brand, domain, category });
     if (!res.ok || !data.ok) {
       const msg = data.error === 'rate_limited'
         ? (data.message || 'You have used the free checks for now. Try again a bit later.')
@@ -718,8 +738,10 @@ $('#scan-form').addEventListener('submit', async (e) => {
     state.scan = data;
     render(data);
   } catch (ex) {
-    const m = ex.name === 'AbortError' ? 'The check timed out — AI was slow. Please run it again.'
-      : (ex.message || 'Network error reaching the AI engine.');
+    const unreachable = ex && (ex.name === 'TypeError' || /failed to fetch|network|load failed/i.test(ex.message || ''));
+    const m = ex && ex.name === 'AbortError' ? 'The check took too long to answer. Please run it again.'
+      : unreachable ? 'Our check server did not answer just now. Please press the button again in a minute.'
+      : (ex && ex.message) || 'Network error reaching the AI engine.';
     showErr(m);
   } finally {
     clearTimeout(t1); clearTimeout(t2);
