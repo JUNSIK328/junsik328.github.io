@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="description" content="구매·총무 담당자용 로컬 견적 비교기 — 견적서 파일을 브라우저 안에서만 처리해 부가세 포함 기준으로 비교하고 계산 오기를 찾아냅니다.">
+<title>로컬 견적 비교기 — 구매·총무용 (MVP)</title>
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --primary:#4f46e5; --primary-dark:#4338ca; --primary-50:#eef2ff; --primary-100:#e0e7ff;
+  --green:#047857; --green-bg:#d1fae5; --green-50:#ecfdf5;
+  --amber:#b45309; --amber-bg:#fef3c7; --amber-50:#fffbeb;
+  --red:#b91c1c; --red-bg:#fee2e2; --red-50:#fef2f2;
+  --violet:#5b21b6; --violet-bg:#ede9fe;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.5;letter-spacing:-.01em;
+}
+button,input,textarea{font-family:inherit}
+h1,h2,h3,p{margin:0}
+.hidden{display:none !important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+
+/* ---------- top bar ---------- */
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:-.02em;box-shadow:0 5px 14px rgba(79,70,229,.32);flex:none}
+.brand-name{font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.brand-sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.privacy-badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(90deg,#065f46,#047857);color:#fff;font-weight:700;font-size:13px;padding:9px 15px;border-radius:999px;box-shadow:0 5px 16px rgba(6,95,70,.24);letter-spacing:-.01em}
+.privacy-badge .lock{font-size:13px}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.toolbar-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.toolbar-links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:13.5px;padding:10px 15px;border-radius:11px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .12s,border-color .12s,box-shadow .12s,transform .05s;white-space:nowrap;text-decoration:none}
+.btn:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 7px 18px rgba(79,70,229,.28)}
+.btn.primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn.lg{font-size:15.5px;padding:13px 22px;border-radius:13px}
+.btn.ghost{background:transparent}
+.linkbtn{background:none;border:none;padding:3px 1px;color:var(--primary);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--primary-dark)}
+.linkbtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+
+/* ---------- hero / dropzone ---------- */
+.hero{margin-top:34px}
+.hero h1{font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center}
+.hero h1 .accent{color:var(--primary)}
+.hero-sub{text-align:center;color:var(--muted);font-size:14.5px;margin-top:9px}
+.dropzone{margin-top:22px;border:2px dashed #c7d2fe;border-radius:20px;background:linear-gradient(180deg,#ffffff 0%,#f8faff 100%);padding:34px 22px 30px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.dropzone:hover{border-color:#a5b4fc;box-shadow:0 10px 28px rgba(79,70,229,.08)}
+.dropzone.drag{border-color:var(--primary);background:#eef2ff;box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+.dz-icon{width:58px;height:58px;border-radius:16px;background:var(--primary-50);display:grid;place-items:center;margin:0 auto 12px;font-size:27px}
+.dz-title{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.dz-sub{font-size:13px;color:var(--muted);margin-top:6px}
+.dz-sub b{color:#334155}
+.hero-cta{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero-or{font-size:12.5px;color:var(--muted);margin:0 2px}
+.hero-foot{text-align:center;font-size:12px;color:#94a3b8;margin-top:12px}
+
+/* ---------- vendor chips ---------- */
+.vendor-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.vchip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 11px;font-size:12px;box-shadow:0 1px 2px rgba(15,23,42,.04);max-width:100%}
+.vchip .vfname{color:#475569;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px}
+.vchip .vdot{color:#cbd5e1}
+.vchip .vname{font-weight:800;white-space:nowrap}
+.chip-x{border:none;background:#f1f5f9;color:#64748b;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;flex:none}
+.chip-x:hover{background:#fee2e2;color:#b91c1c}
+
+/* ---------- pills / chips ---------- */
+.vat-pill{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em}
+.vat-pill.excl{background:#e0e7ff;color:#3730a3}
+.vat-pill.incl{background:var(--violet-bg);color:var(--violet)}
+.vat-pill.exempt{background:#e2e8f0;color:#334155}
+.vat-pill.mixed{background:var(--amber-bg);color:var(--amber)}
+.vat-pill.sm{font-size:10.5px;padding:2px 7px}
+
+/* ---------- results ---------- */
+.result-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:28px}
+.result-top h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.result-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.basis-pill{display:inline-flex;align-items:center;gap:6px;background:var(--primary-50);color:#3730a3;border:1px solid #c7d2fe;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700}
+.stat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:8px;background:#eef2f6;color:#334155}
+.chip.danger{background:var(--red-bg);color:var(--red)}
+.chip.warn{background:var(--amber-bg);color:var(--amber)}
+.chip.ok{background:var(--green-bg);color:var(--green)}
+.chip.insight{background:#e0e7ff;color:#3730a3}
+
+/* alerts */
+.alert-summary-wrap{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:9px 12px 9px 14px;border-radius:12px;border:1px solid #fde68a;background:linear-gradient(180deg,#fffbeb,#fef3c7);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.alert-summary-wrap.danger{border-color:#fecaca;background:linear-gradient(180deg,#fff5f5,#fee2e2)}
+.alert-summary-wrap.insight{border-color:#c7d2fe;background:linear-gradient(180deg,#f5f7ff,#e0e7ff)}
+.alert-summary-wrap.info{border-color:var(--line);background:#f8fafc}
+.alert-summary{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 220px;font-size:13px;font-weight:700;color:#334155;line-height:1.45}
+.alert-summary .as-ico{font-size:16px;flex:none}
+.alert-summary .as-text{min-width:0;overflow-wrap:anywhere}
+.alert-summary b{font-weight:800;color:#0f172a}
+.alert-summary .as-sep{color:#94a3b8;font-weight:600;margin:0 3px}
+.alert-summary .as-danger{color:#b91c1c;font-weight:800}
+.alert-summary .as-warn{color:#b45309;font-weight:800}
+.alert-summary .as-insight{color:#4338ca;font-weight:800}
+.alert-summary .as-info{color:#475569;font-weight:700}
+.alert-summary .as-mini{display:none}
+.alert-summary .as-flip{display:inline-block;background:#4338ca;color:#fff;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.alert-toggle{flex:none;padding:7px 12px;font-size:12.5px;border-radius:9px;background:#fff}
+.alerts{display:grid;gap:10px;margin-top:14px}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid}
+.alert.danger{background:var(--red-50);border-color:#fecaca}
+.alert.warn{background:var(--amber-50);border-color:#fde68a}
+.alert.insight{background:var(--primary-50);border-color:#c7d2fe}
+.alert.info{background:#f8fafc;border-color:var(--line)}
+.a-ico{font-size:19px;line-height:1.25;flex:none}
+.a-body{flex:1;min-width:0}
+.a-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.a-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.01em}
+.alert.danger .a-tag{background:#fecaca;color:#991b1b}
+.alert.warn .a-tag{background:#fde68a;color:#92400e}
+.alert.insight .a-tag{background:#c7d2fe;color:#3730a3}
+.alert.info .a-tag{background:#e2e8f0;color:#334155}
+.a-title{font-weight:800;font-size:14.5px;letter-spacing:-.02em}
+.a-desc{font-size:13.5px;color:#475569;margin-top:5px;line-height:1.55}
+.a-desc b{color:#0f172a}
+.a-formula{margin-top:8px;display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12px;background:rgba(15,23,42,.055);color:#334155;padding:4px 9px;border-radius:7px;line-height:1.5}
+.a-list{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.a-list li{font-size:12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:3px 8px;font-weight:600;color:#334155}
+
+/* vendor summary cards */
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:17px 17px 15px;box-shadow:0 1px 2px rgba(15,23,42,.04);display:flex;flex-direction:column;min-width:0}
+.vcard.is-lowest{border-color:#6ee7b7;background:linear-gradient(180deg,#f0fdf4 0%,#fff 62%);box-shadow:0 0 0 3px rgba(16,185,129,.13),0 12px 26px rgba(5,150,105,.10)}
+.vcard-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rank{background:#e2e8f0;color:#334155;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;flex:none}
+.rank.r1{background:#059669;color:#fff}
+.vname{font-size:15.5px;font-weight:800;letter-spacing:-.02em;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.vtotal{margin-top:13px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.08;font-variant-numeric:tabular-nums}
+.vtotal .won{font-size:15px;font-weight:700;color:#475569;margin-left:3px}
+.vcaption{font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:600}
+.vrows{margin-top:11px;border-top:1px dashed #e2e8f0;padding-top:9px;display:grid;gap:4px}
+.vrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#64748b}
+.vrow b{color:#0f172a;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.vrow b small{font-weight:600;color:#64748b}
+.vdelta{margin-top:11px;font-weight:800;font-size:13px;padding:7px 10px;border-radius:9px;text-align:center}
+.vdelta.low{background:#dcfce7;color:#166534}
+.vdelta.up{background:#eef2f6;color:#334155}
+.vwarn{margin-top:7px;font-size:11.5px;color:#b91c1c;font-weight:700;background:var(--red-50);border:1px solid #fecaca;border-radius:8px;padding:5px 8px;text-align:center}
+.vshort{margin-top:7px;font-size:11.5px;color:#92400e;font-weight:800;background:var(--amber-bg);border:1px solid #fde68a;border-radius:8px;padding:5px 8px;text-align:center}
+.vlead{margin-top:7px;font-size:11.5px;color:#334155;font-weight:700;background:#f1f5f9;border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:center;overflow-wrap:anywhere}
+.vinputs{margin-top:0;border-top:1px dashed #e2e8f0;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vspacer{flex:1 1 auto;min-height:12px}
+.vinp{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vinp span{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:-.01em}
+.vinp input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:12.5px;font-weight:700;color:var(--ink);background:#f8fafc;min-width:0;font-variant-numeric:tabular-nums}
+.vinp input::placeholder{color:#94a3b8;font-weight:600}
+.vinp input:focus{outline:2px solid var(--primary);outline-offset:1px;background:#fff}
+.vinp-lead{grid-column:1 / -1}
+
+/* panel + table */
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-top:16px;box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden}
+.panel-head{padding:15px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.panel h3{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.panel-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:600;align-items:center}
+.legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.dot.excl{background:#818cf8}.dot.incl{background:#a78bfa}.dot.low{background:#10b981}
+.scroll-hint{display:none;align-items:center;justify-content:center;gap:7px;padding:8px 12px;background:#eef2ff;border-bottom:1px solid #e0e7ff;color:#3730a3;font-size:12.5px;font-weight:800;letter-spacing:-.01em;text-align:center}
+.scroll-hint .sh-arrow{display:inline-block;animation:shNudge 1.6s ease-in-out infinite}
+.scroll-hint .sh-arrow:first-child{animation-name:shNudgeL}
+@keyframes shNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes shNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+.table-scroll{position:relative}
+.table-scroll::after{content:"";position:absolute;top:0;right:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(15,23,42,0),rgba(15,23,42,.12));opacity:0;transition:opacity .2s}
+.table-scroll.scrollable::after{opacity:1}
+.table-scroll.at-end::after{opacity:0}
+@media (max-width:980px){.scroll-hint{display:flex}}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:960px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 12px;text-align:left;vertical-align:middle}
+table.cmp thead th{background:#f8fafc;border-bottom:1px solid var(--line);font-size:12px;color:#475569;font-weight:800;vertical-align:bottom;white-space:nowrap}
+table.cmp thead th.col-vendor{padding-top:12px;border-left:1px solid #eef2f6}
+.vh-name{font-size:13.5px;color:#0f172a;font-weight:800;margin-bottom:4px;letter-spacing:-.02em}
+.sticky-col{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #eef2f6}
+thead .sticky-col{background:#f8fafc;z-index:3}
+tfoot .sticky-col{background:#f8fafc;z-index:3}
+table.cmp td{border-bottom:1px solid #eef2f6}
+.col-item{min-width:132px;font-weight:800;letter-spacing:-.02em}
+.col-spec{color:#64748b;font-size:12.5px;white-space:nowrap}
+.num{text-align:right !important;font-variant-numeric:tabular-nums}
+.col-qty{white-space:nowrap;color:#334155;font-weight:700}
+.col-qty small{color:#94a3b8;font-weight:600;margin-left:2px}
+.vc{border-left:1px solid #eef2f6;white-space:nowrap}
+.vc.lowest{background:#f0fdf4}
+.vu{display:flex;align-items:center;gap:3px;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.vu .won{font-size:11.5px;color:#475569;font-weight:700}
+.low-badge{margin-left:5px;font-size:10.5px;font-weight:800;background:#059669;color:#fff;padding:2px 6px;border-radius:6px;letter-spacing:.02em;line-height:1.45}
+.vsub{font-size:11.5px;color:#64748b;margin-top:2px;font-weight:600}
+.vsub .delta{color:#b45309;font-weight:800}
+.vmiss{margin-top:4px;font-size:11px;color:#b91c1c;font-weight:800;background:var(--red-bg);padding:2px 6px;border-radius:5px;display:inline-block}
+.vc.missing{color:#94a3b8;font-size:12px;text-align:center;background:repeating-linear-gradient(45deg,#f8fafc,#f8fafc 6px,#f1f5f9 6px,#f1f5f9 12px);font-weight:700}
+.col-best{white-space:nowrap;font-weight:800;font-size:12.5px;color:#166534;border-left:1px solid #eef2f6}
+.col-save{white-space:nowrap;font-weight:800;color:#334155;border-left:1px solid #eef2f6}
+.mini-warn{font-size:11px}
+tr.row-warn .sticky-col{box-shadow:inset 3px 0 0 #ef4444,1px 0 0 #eef2f6}
+table.cmp tfoot td{background:#f8fafc;border-top:2px solid #cbd5e1;border-bottom:none;padding:12px;vertical-align:top}
+table.cmp tfoot tr.tf-ship td,table.cmp tfoot tr.tf-pay td{border-top:1px solid #e2e8f0}
+table.cmp tfoot tr.tf-pay td{background:#eef2ff}
+table.cmp tfoot tr.tf-pay .sticky-col{background:#eef2ff}
+.tf-label{font-size:12px;color:#334155;font-weight:800;white-space:nowrap;line-height:1.45}
+.tf-label small{display:block;color:#94a3b8;font-weight:600;font-size:11px}
+.tf-num{font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.tf-num .low-badge{vertical-align:2px}
+.tf-sub{font-size:11.5px;color:#64748b;font-weight:700;margin-top:2px;white-space:nowrap}
+.tf-sub.warn{color:#b91c1c}
+.mix-note{margin:14px 18px 18px;background:var(--primary-50);border:1px solid #c7d2fe;color:#312e81;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.55}
+.mix-note b{font-weight:800}
+
+/* export */
+.export-panel{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px}
+.export-actions{display:flex;gap:9px;flex-wrap:wrap}
+.footnote{margin-top:14px;font-size:11.5px;color:#64748b;line-height:1.65}
+.footnote b{color:#475569}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);opacity:0;pointer-events:none;background:#0f172a;color:#fff;padding:11px 17px;border-radius:11px;font-size:13.5px;font-weight:700;transition:opacity .18s,transform .18s;z-index:60;max-width:92vw;box-shadow:0 14px 34px rgba(15,23,42,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{background:#b91c1c}
+
+/* copy dialog */
+dialog.copy-dialog{border:none;border-radius:18px;padding:0;max-width:660px;width:92vw;box-shadow:0 24px 70px rgba(15,23,42,.32);overflow:hidden}
+dialog.copy-dialog::backdrop{background:rgba(15,23,42,.45)}
+.cd-head{padding:16px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.cd-head h3{font-size:15.5px;font-weight:800}
+.cd-body{padding:14px 18px 16px}
+.cd-body textarea{width:100%;height:300px;border:1px solid var(--line);border-radius:11px;padding:12px;font-size:12.5px;line-height:1.6;resize:vertical;background:#f8fafc;color:#0f172a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.cd-foot{padding:0 18px 16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+/* drag overlay */
+.drag-overlay{position:fixed;inset:0;background:rgba(79,70,229,.14);backdrop-filter:blur(2px);z-index:55;display:none;place-items:center;pointer-events:none}
+.drag-overlay.show{display:grid}
+.drag-overlay .box{background:#fff;border:2px dashed var(--primary);border-radius:20px;padding:26px 38px;font-weight:800;color:var(--primary-dark);font-size:17px;box-shadow:0 20px 50px rgba(79,70,229,.25)}
+
+/* responsive */
+@media (max-width:900px){
+  .summary-grid{grid-template-columns:1fr}
+  .hero h1{font-size:24px}
+  .vtotal{font-size:27px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px 48px}
+  .topbar-inner{padding:11px 14px;gap:10px}
+  .privacy-badge{font-size:11.5px;padding:7px 11px;width:100%;justify-content:center}
+  .toolbar{margin-top:14px;gap:8px}
+  .toolbar-actions{width:100%}
+  .toolbar-actions .btn{flex:1 1 auto;justify-content:center}
+  .toolbar-links{width:100%;justify-content:center}
+  .hero{margin-top:22px}
+  .hero h1{font-size:21px}
+  .hero-sub{font-size:13px}
+  .dropzone{padding:26px 14px 24px;border-radius:16px}
+  .result-top h2{font-size:19px}
+  .vname{font-size:14.5px}
+  .vtotal{font-size:26px}
+  .panel-head{padding:13px 14px}
+  .mix-note{margin:12px 14px 14px}
+  .export-panel{padding:14px}
+  .export-actions{width:100%}
+  .export-actions .btn{flex:1 1 auto;justify-content:center}
+  .cd-body textarea{height:240px}
+  .alert-summary{font-size:12.5px;flex:1 1 auto}
+  .alert-summary .as-mini{display:inline}
+  .alert-summary .as-full,.alert-summary .as-ico{display:none}
+  .alert-toggle{width:auto;padding:6px 10px;font-size:11.5px}
+  .scroll-hint{font-size:12px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">Q</div>
+      <div>
+        <div class="brand-name">로컬 견적 비교기</div>
+        <div class="brand-sub">구매·총무용 · 단일 파일</div>
+      </div>
+    </div>
+    <div class="privacy-badge" id="privacy-badge" title="이 페이지는 외부로 어떤 요청도 보내지 않습니다. 파일은 브라우저 메모리 안에서만 읽습니다.">
+      <span class="lock" aria-hidden="true">🔒</span> 외부 서버 전송 0% — 파일은 내 PC 안에서만
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- toolbar -->
+  <section class="toolbar" id="toolbar" aria-label="파일 도구">
+    <div class="toolbar-actions">
+      <label class="btn" for="file-input" id="btn-add-file">＋ 견적서 파일 추가</label>
+      <input type="file" id="file-input" multiple accept=".csv,.tsv,.txt,.xlsx" class="hidden" aria-label="견적서 파일 선택">
+      <button type="button" class="btn js-demo hidden" id="btn-demo">▶ 데모 다시 불러오기</button>
+      <button type="button" class="btn ghost hidden" id="btn-clear">전체 지우기</button>
+    </div>
+    <div class="toolbar-links">
+      <button type="button" class="linkbtn" data-sample="0">샘플 A · 한빛유통 CSV</button>
+      <button type="button" class="linkbtn" data-sample="1">샘플 B · 서라벌푸드 CSV</button>
+      <button type="button" class="linkbtn" data-sample="2">샘플 C · 대한식자재 CSV</button>
+      <button type="button" class="linkbtn" id="btn-template">빈 양식 CSV</button>
+    </div>
+  </section>
+
+  <!-- load failures (persistent) -->
+  <div class="alerts hidden" id="load-errors" role="alert"></div>
+
+  <!-- hero / dropzone (empty state) -->
+  <section class="hero" id="hero">
+    <h1>견적서 3장, <span class="accent">그냥 끌어다 놓으세요</span></h1>
+    <p class="hero-sub">부가세 기준 통일 · 계산 오기 자동 탐지 · 외부 전송 0%</p>
+
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="견적서 파일을 끌어다 놓거나 클릭해서 선택">
+      <div class="dz-icon" aria-hidden="true">📂</div>
+      <div class="dz-title">견적서 파일을 여기로 끌어다 놓기</div>
+      <div class="dz-sub"><b>CSV · TSV · TXT · XLSX</b> · 여러 장 한 번에</div>
+    </div>
+
+    <div class="hero-cta">
+      <span class="hero-or">파일 없이 먼저 보려면</span>
+      <button type="button" class="btn primary lg js-demo" id="btn-demo-hero">▶ 가상 견적서 3장으로 데모 보기</button>
+    </div>
+    <p class="hero-foot">가상 업체 3곳 · 품목 10종 · 실제 회사·단가와 무관 · PDF 미지원</p>
+  </section>
+
+  <!-- loaded vendor chips -->
+  <div class="vendor-chips hidden" id="vendor-chips" aria-label="불러온 견적서"></div>
+
+  <!-- results -->
+  <section class="results hidden" id="results" aria-live="polite">
+    <div class="result-top">
+      <div>
+        <h2>비교 결과</h2>
+        <div class="result-sub" id="result-sub"></div>
+      </div>
+      <div class="basis-pill">⚖ 비교 기준 · 부가세 포함 + 배송비</div>
+    </div>
+    <div class="stat-chips" id="stat-chips"></div>
+    <div class="alert-summary-wrap hidden" id="alert-summary-wrap">
+      <div class="alert-summary" id="alert-summary"></div>
+      <button type="button" class="btn alert-toggle" id="btn-alert-toggle" aria-expanded="false" aria-controls="alerts">상세 보기 ▾</button>
+    </div>
+    <div class="alerts hidden" id="alerts"></div>
+    <div class="summary-grid" id="summary"></div>
+
+    <div class="panel" id="panel-table">
+      <div class="panel-head">
+        <div>
+          <h3>품목별 단가 비교</h3>
+          <p class="panel-sub">부가세 포함 단가 · 초록 배지 = 품목 최저가</p>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot excl"></i>VAT 별도</span>
+          <span><i class="dot incl"></i>VAT 포함</span>
+          <span><i class="dot low"></i>최저가</span>
+        </div>
+      </div>
+      <div class="scroll-hint" id="scroll-hint" aria-hidden="true"><span class="sh-arrow">←</span> 좌우로 밀어서 업체별 비교 <span class="sh-arrow">→</span></div>
+      <div class="table-scroll" id="table-scroll">
+        <div class="table-wrap" id="table-wrap"></div>
+      </div>
+      <div class="mix-note hidden" id="mix-note"></div>
+    </div>
+
+    <div class="panel export-panel" id="export-panel">
+      <div>
+        <h3>결과 내보내기</h3>
+        <p class="panel-sub">브라우저에서 바로 생성 · 전송 없음</p>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="btn primary" id="btn-xlsx">📊 엑셀(.xlsx) 저장</button>
+        <button type="button" class="btn" id="btn-csv">📄 CSV 저장</button>
+        <button type="button" class="btn" id="btn-copy">📋 결재·품의 요약 복사</button>
+      </div>
+    </div>
+
+    <p class="footnote" id="footnote"></p>
+  </section>
+</div>
+
+<div class="drag-overlay" id="drag-overlay" aria-hidden="true"><div class="box">📂 여기에 놓으면 바로 비교합니다</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="copy-dialog" id="copy-dialog" aria-labelledby="cd-title">
+  <div class="cd-head">
+    <h3 id="cd-title">결재·품의용 요약</h3>
+    <button type="button" class="chip-x" id="cd-close" aria-label="닫기" style="width:26px;height:26px;font-size:15px">×</button>
+  </div>
+  <div class="cd-body">
+    <textarea id="copy-text" readonly spellcheck="false" aria-label="요약 텍스트"></textarea>
+  </div>
+  <div class="cd-foot">
+    <button type="button" class="btn" id="cd-select">전체 선택</button>
+    <button type="button" class="btn primary" id="cd-copy">복사</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   로컬 견적 비교기 (MVP) — 완전 클라이언트 사이드
+   · 외부 요청 0건 (CSP connect-src 'none') — 파일은 브라우저 메모리 안에서만 처리
+   · 내장 데모 샘플은 100% 가상 데이터 (실제 회사·거래처·단가와 무관)
+   ===================================================================== */
+
+/* samples/*.csv 와 같은 내용의 내장 데모 데이터 (build 시 주입) */
+const DEMO_SAMPLES = [{"file": "sample_A_hanbit.csv", "text": "﻿구분,\"가상 견적서 (데모용 · 실제 업체/단가와 무관)\"\n업체명,\"(주)한빛유통\"\n견적번호,\"HB-2026-1215\"\n견적일자,\"2026-12-15\"\n담당자,\"김민수 대리\"\n부가세구분,\"별도\"\n비고,\"유효기간 30일 · 배송비 포함\"\n\n품목명,규격,수량,단위,단가,부가세,표기금액\n백미,20kg/포,30,포,\"52,000\",별도,\"1,560,000\"\n식용유,18L/말,12,말,\"48,500\",별도,\"582,000\"\n정백당,15kg/포,10,포,\"23,000\",별도,\"230,000\"\n밀가루(중력1등),20kg/포,15,포,\"18,500\",별도,\"277,500\"\n진간장,15L/통,8,통,\"28,000\",별도,\"224,000\"\n사과식초,1.8L/병,24,병,\"4,600\",별도,\"110,400\"\n찹쌀가루,1kg/봉,40,봉,\"5,900\",별도,\"236,000\"\n후춧가루,1kg/봉,10,봉,\"24,000\",별도,\"240,000\"\n정제소금,20kg/포,6,포,\"12,500\",별도,\"75,000\"\n계란(대란),30구/판,50,판,\"5,700\",별도,\"285,000\"\n합계,,,,,,\"3,819,900\"\n"}, {"file": "sample_B_seorabeol.csv", "text": "﻿구분,\"가상 견적서 (데모용 · 실제 업체/단가와 무관)\"\n업체명,\"(주)서라벌푸드\"\n견적번호,\"SRF-2612-018\"\n견적일자,\"2026-12-16\"\n담당자,\"박지훈 주임\"\n부가세구분,\"포함\"\n비고,\"단가는 부가세 포함가 · 유효기간 14일\"\n\n품목명,규격,수량,단위,단가,부가세,표기금액\n백미,20kg/포,30,포,\"55,000\",포함,\"1,650,000\"\n식용유,18L/말,12,말,\"53,900\",포함,\"646,800\"\n정백당,15kg/포,10,포,\"24,500\",포함,\"245,000\"\n밀가루(중력1등),20kg/포,15,포,\"19,800\",포함,\"297,000\"\n진간장,15L/통,8,통,\"29,700\",포함,\"237,600\"\n사과식초,1.8L/병,24,병,\"5,100\",포함,\"122,400\"\n찹쌀가루,1kg/봉,40,봉,\"6,300\",포함,\"252,000\"\n후춧가루,1kg/봉,10,봉,\"25,300\",포함,\"253,000\"\n정제소금,20kg/포,6,포,\"13,200\",포함,\"79,200\"\n계란(대란),30구/판,50,판,\"6,400\",포함,\"320,000\"\n합계,,,,,,\"4,103,000\"\n"}, {"file": "sample_C_daehan.csv", "text": "﻿구분,\"가상 견적서 (데모용 · 실제 업체/단가와 무관)\"\n업체명,\"(주)대한식자재\"\n견적번호,\"DH-1218-A\"\n견적일자,\"2026-12-18\"\n담당자,\"이서연 대리\"\n부가세구분,\"별도\"\n비고,\"전 품목 공급가액 기준 · 배송비 포함\"\n\n품목명,규격,수량,단위,단가,부가세,표기금액\n백미,20kg/포,30,포,\"49,500\",별도,\"1,485,000\"\n식용유,18L/말,12,말,\"49,000\",별도,\"588,000\"\n정백당,15kg/포,10,포,\"22,000\",별도,\"220,000\"\n밀가루(중력1등),20kg/포,15,포,\"18,200\",별도,\"273,000\"\n진간장,15L/통,8,통,\"28,500\",별도,\"228,000\"\n사과식초,1.8L/병,24,병,\"4,700\",별도,\"112,800\"\n찹쌀가루,1kg/봉,40,봉,\"5,600\",별도,\"214,000\"\n후춧가루,1kg/봉,10,봉,\"23,500\",별도,\"235,000\"\n정제소금,20kg/포,6,포,\"12,300\",별도,\"73,800\"\n계란(대란),30구/판,50,판,\"5,900\",별도,\"295,000\"\n합계,,,,,,\"3,724,600\"\n"}];
+
+/* ---------------------------------------------------------------------
+   공통 유틸
+   --------------------------------------------------------------------- */
+const $ = (sel, el) => (el || document).querySelector(sel);
+const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
+
+function fmt(n) {
+  const v = Math.round(Number(n) || 0);
+  return v.toLocaleString('ko-KR');
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  if (v == null) return NaN;
+  let s = String(v).trim().replace(/[\s,₩원]/g, '');
+  if (!s) return NaN;
+  if (/^\(.+\)$/.test(s)) s = '-' + s.slice(1, -1);
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fmtDateTime(d) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function fileStamp(d) {
+  return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+}
+function normKey(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+
+let toastTimer = null;
+function showToast(msg, type) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'error' ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast' + (type === 'error' ? ' error' : ''); }, 3600);
+}
+
+/* ---------------------------------------------------------------------
+   상태
+   --------------------------------------------------------------------- */
+const state = { quotes: [], failed: [], result: null };
+let uid = 0;
+
+/* ---------------------------------------------------------------------
+  1. 텍스트 디코딩 (UTF-8 / UTF-16 / EUC-KR(CP949) 자동)
+   --------------------------------------------------------------------- */
+function decodeBytes(u8) {
+  if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {
+    return new TextDecoder('utf-8').decode(u8.subarray(3));
+  }
+  if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch (e) { /* UTF-8 아님 */ }
+  try { return new TextDecoder('euc-kr').decode(u8); } catch (e) { /* 미지원 */ }
+  return new TextDecoder('utf-8').decode(u8);
+}
+
+/* ---------------------------------------------------------------------
+  2. CSV / TSV 파서 (따옴표·줄바꿈 포함 셀 지원, 구분자 자동 감지)
+   --------------------------------------------------------------------- */
+function countDelims(line, d) {
+  let n = 0, inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') inQ = !inQ;
+    else if (ch === d && !inQ) n++;
+  }
+  return n;
+}
+function detectDelimiter(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim()).slice(0, 60);
+  const cands = [',', '\t', ';'];
+  let best = ',', bestScore = -1;
+  for (const d of cands) {
+    let sc = 0;
+    for (const l of lines) sc += countDelims(l, d);
+    if (sc > bestScore) { bestScore = sc; best = d; }
+  }
+  return best;
+}
+function parseCSV(text, delim) {
+  text = String(text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; }
+        else inQ = false;
+      } else cell += ch;
+    } else if (ch === '"') {
+      inQ = true;
+    } else if (ch === delim) {
+      row.push(cell); cell = '';
+    } else if (ch === '\n') {
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else if (ch === '\r') {
+      /* CRLF 무시 */
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => String(c == null ? '' : c).trim()));
+}
+
+/* ---------------------------------------------------------------------
+  3. XLSX(첫 시트) 읽기 — 순수 JS (ZIP 중앙 디렉터리 + DecompressionStream)
+   --------------------------------------------------------------------- */
+async function inflateRaw(u8) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('이 브라우저는 압축 해제(DecompressionStream)를 지원하지 않아요. 최신 Chrome·Edge·Safari에서 열어 주세요.');
+  }
+  const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function unzip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  const minPos = Math.max(0, u8.length - 22 - 65535);
+  for (let i = u8.length - 22; i >= minPos; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('ZIP 구조를 찾지 못했어요 (.xlsx 파일이 맞나요?)');
+  const count = dv.getUint16(eocd + 10, true);
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  if (cdOffset === 0xFFFFFFFF) throw new Error('대용량(zip64) 엑셀 파일은 아직 지원하지 않아요. CSV로 저장해 주세요.');
+  const entries = {};
+  let p = cdOffset;
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true);
+    const compSize = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true);
+    const extraLen = dv.getUint16(p + 30, true);
+    const commentLen = dv.getUint16(p + 32, true);
+    const localOff = dv.getUint32(p + 42, true);
+    const name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nameLen));
+    entries[name] = { method, compSize, localOff };
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  async function read(name) {
+    const e = entries[name];
+    if (!e) return null;
+    const lp = e.localOff;
+    if (dv.getUint32(lp, true) !== 0x04034b50) throw new Error('ZIP 로컬 헤더가 올바르지 않아요.');
+    const nameLen = dv.getUint16(lp + 26, true);
+    const extraLen = dv.getUint16(lp + 28, true);
+    const start = lp + 30 + nameLen + extraLen;
+    const data = u8.subarray(start, start + e.compSize);
+    if (e.method === 0) return data;
+    if (e.method === 8) return await inflateRaw(data);
+    throw new Error('지원하지 않는 압축 방식입니다 (method ' + e.method + ')');
+  }
+  return { names: Object.keys(entries), read };
+}
+
+function colIndexOfRef(ref) {
+  const letters = String(ref).replace(/[^A-Z]/gi, '').toUpperCase();
+  let n = 0;
+  for (const ch of letters) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+}
+
+async function readXlsx(u8) {
+  const zip = await unzip(u8);
+  const parser = new DOMParser();
+  const dec = new TextDecoder('utf-8');
+
+  // 공유 문자열
+  let shared = [];
+  const ssData = await zip.read('xl/sharedStrings.xml');
+  if (ssData) {
+    const xml = parser.parseFromString(dec.decode(ssData), 'application/xml');
+    shared = Array.from(xml.getElementsByTagNameNS('*', 'si')).map(si =>
+      Array.from(si.getElementsByTagNameNS('*', 't')).map(t => t.textContent).join('')
+    );
+  }
+
+  // 첫 번째 시트 파일 찾기 (workbook.xml + rels 우선)
+  let sheetName = null;
+  const wb = await zip.read('xl/workbook.xml');
+  const rels = await zip.read('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    try {
+      const wbXml = parser.parseFromString(dec.decode(wb), 'application/xml');
+      const relXml = parser.parseFromString(dec.decode(rels), 'application/xml');
+      const relMap = {};
+      Array.from(relXml.getElementsByTagNameNS('*', 'Relationship')).forEach(r => { relMap[r.getAttribute('Id')] = r.getAttribute('Target'); });
+      const sheet = wbXml.getElementsByTagNameNS('*', 'sheet')[0];
+      const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const rid = sheet && (sheet.getAttributeNS(REL_NS, 'id') || sheet.getAttribute('r:id'));
+      if (rid && relMap[rid]) {
+        let t = relMap[rid];
+        if (t.startsWith('/')) sheetName = t.slice(1);
+        else if (t.startsWith('xl/')) sheetName = t;
+        else sheetName = 'xl/' + t;
+      }
+    } catch (e) { /* 폴백: 파일명 스캔 */ }
+  }
+  if (!sheetName || !zip.names.includes(sheetName)) {
+    sheetName = zip.names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+  }
+  if (!sheetName) throw new Error('엑셀에서 시트를 찾지 못했어요.');
+  const data = await zip.read(sheetName);
+  const xml = parser.parseFromString(dec.decode(data), 'application/xml');
+  const rows = [];
+  for (const rowEl of Array.from(xml.getElementsByTagNameNS('*', 'row'))) {
+    const arr = [];
+    for (const c of Array.from(rowEl.getElementsByTagNameNS('*', 'c'))) {
+      const ref = c.getAttribute('r') || '';
+      const ci = ref ? colIndexOfRef(ref) : arr.length;
+      const t = c.getAttribute('t') || '';
+      let val = '';
+      if (t === 's') {
+        const v = c.getElementsByTagNameNS('*', 'v')[0];
+        val = v ? (shared[parseInt(v.textContent, 10)] || '') : '';
+      } else if (t === 'inlineStr') {
+        val = Array.from(c.getElementsByTagNameNS('*', 't')).map(x => x.textContent).join('');
+      } else if (t === 'str' || t === 'b' || t === 'e') {
+        const v = c.getElementsByTagNameNS('*', 'v')[0];
+        val = v ? v.textContent : '';
+      } else {
+        const v = c.getElementsByTagNameNS('*', 'v')[0];
+        val = v ? v.textContent : '';
+      }
+      arr[ci] = String(val).trim();
+    }
+    for (let i = 0; i < arr.length; i++) if (arr[i] === undefined) arr[i] = '';
+    rows.push(arr);
+  }
+  return rows;
+}
+
+/* ---------------------------------------------------------------------
+  4. 견적서 표 → Quote 객체
+   --------------------------------------------------------------------- */
+const RE_TOTAL = /^(합계|총계|총\s*합계|합계\s*금액|소계|total)$/i;
+const META_KEYS = {
+  vendor: /(업체명|회사명|상호|공급사|거래처명|vendor)/i,
+  date: /(견적\s*일자|견적일|작성일|일자|date)/i,
+  vat: /(부가세\s*구분|과세\s*여부|과세\s*구분|부가세|vat)/i,
+  no: /(견적\s*번호|견적번호|문서번호)/i,
+  contact: /(담당자|담당|연락처|contact)/i,
+  note: /(비고|메모|참고|조건)/i
+};
+
+function parseVatValue(s) {
+  s = String(s == null ? '' : s).trim();
+  if (!s) return null;
+  if (/면세|영세율|exempt/i.test(s)) return '면세';
+  if (/포함|included|incl/i.test(s)) return '포함';
+  if (/별도|미포함|과세|excl/i.test(s)) return '별도';
+  return null;
+}
+
+function parseQuoteRows(fileName, rows) {
+  if (!rows || !rows.length) throw new Error('빈 파일이에요.');
+
+  // 1) 표 헤더 행 찾기
+  let headerIdx = -1;
+  const scanMax = Math.min(rows.length, 40);
+  for (let i = 0; i < scanMax; i++) {
+    const r = (rows[i] || []).map(c => String(c == null ? '' : c).trim());
+    if (!r.join('').trim()) continue;
+    const firstNonEmpty = r.find(c => c !== '');
+    if (firstNonEmpty && RE_TOTAL.test(firstNonEmpty)) continue;
+    const hasItem = r.some(c => /품목|품명|제품명|내역|item/i.test(c));
+    const hasQty = r.some(c => /수량|qty/i.test(c));
+    const hasPrice = r.some(c => /단가|unit\s*price/i.test(c));
+    const hasAmt = r.some(c => /금액|합계|총액|amount/i.test(c));
+    if (hasItem && hasQty && (hasPrice || hasAmt)) { headerIdx = i; break; }
+  }
+  if (headerIdx < 0) {
+    throw new Error('품목 표(품목명·수량·단가/금액 열)를 찾지 못했어요. 견적서 표 형식을 확인해 주세요.');
+  }
+
+  // 2) 헤더 위쪽의 메타데이터 (업체명·부가세구분 등)
+  const meta = {};
+  for (let i = 0; i < headerIdx; i++) {
+    const r = (rows[i] || []).map(c => String(c == null ? '' : c).trim());
+    const key = r[0];
+    if (!key) continue;
+    const val = r.slice(1).filter(x => x !== '').join(' ').trim();
+    if (!val) continue;
+    if (META_KEYS.vendor.test(key)) meta.vendor = val;
+    else if (META_KEYS.vat.test(key)) meta.vatRaw = val;
+    else if (META_KEYS.date.test(key)) meta.date = val;
+    else if (META_KEYS.no.test(key)) meta.no = val;
+    else if (META_KEYS.contact.test(key)) meta.contact = val;
+    else if (META_KEYS.note.test(key)) meta.note = val;
+  }
+
+  // 3) 열 매핑
+  const hdr = (rows[headerIdx] || []).map(c => String(c == null ? '' : c).trim());
+  const col = { item: -1, spec: -1, unit: -1, qty: -1, price: -1, vat: -1, amount: -1 };
+  hdr.forEach((h, i) => {
+    if (!h) return;
+    if (col.item < 0 && /품목|품명|제품명|내역|item/i.test(h) && !/수량|단가|금액/.test(h)) { col.item = i; return; }
+    if (col.spec < 0 && /규격|사양|모델|spec/i.test(h)) { col.spec = i; return; }
+    if (col.unit < 0 && /^단위$|^unit$/i.test(h)) { col.unit = i; return; }
+    if (col.qty < 0 && /수량|qty/i.test(h)) { col.qty = i; return; }
+    if (col.price < 0 && /단가|unit\s*price/i.test(h)) { col.price = i; return; }
+    if (col.vat < 0 && /^(부가세|부가세\s*구분|과세\s*여부|과세구분|vat|세율)$/i.test(h)) { col.vat = i; return; }
+    if (col.amount < 0 && /표기\s*금액|금액|합계\s*금액|총액|공급가액|amount|line\s*total/i.test(h)) { col.amount = i; return; }
+  });
+  if (col.item < 0) col.item = 0;
+  if (col.qty < 0) throw new Error('수량 열을 찾지 못했어요.');
+  if (col.price < 0 && col.amount < 0) throw new Error('단가 또는 금액 열을 찾지 못했어요.');
+
+  const fileVat = parseVatValue(meta.vatRaw);
+
+  // 4) 행 파싱
+  const lines = [];
+  let declaredTotal = null;
+  let anyRowVat = false;
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const r = (rows[i] || []).map(c => String(c == null ? '' : c).trim());
+    if (!r.some(c => c !== '')) continue;
+    const name = r[col.item] || '';
+    const firstNonEmpty = r.find(c => c !== '') || '';
+    if (RE_TOTAL.test(name) || RE_TOTAL.test(firstNonEmpty)) {
+      let v = col.amount >= 0 ? toNum(r[col.amount]) : NaN;
+      if (!isFinite(v)) {
+        for (let k = r.length - 1; k >= 0; k--) { const t = toNum(r[k]); if (isFinite(t)) { v = t; break; } }
+      }
+      if (isFinite(v)) declaredTotal = v;
+      break;
+    }
+    if (!name) continue;
+
+    let qty = col.qty >= 0 ? toNum(r[col.qty]) : NaN;
+    let price = col.price >= 0 ? toNum(r[col.price]) : NaN;
+    let amount = col.amount >= 0 ? toNum(r[col.amount]) : NaN;
+    if (!isFinite(qty) && !isFinite(price) && !isFinite(amount)) continue; // 구분선·제목 행
+
+    let qtyAssumed = false, amountMissing = false;
+    if (!isFinite(qty) || qty <= 0) { qty = 1; qtyAssumed = true; }
+    if (!isFinite(price) && isFinite(amount)) price = amount / qty;
+    if (!isFinite(amount)) amountMissing = true;
+    if (!isFinite(price)) continue;
+
+    const rowRaw = col.vat >= 0 ? r[col.vat] : '';
+    const rowVat = parseVatValue(rowRaw);
+    if (rowVat) anyRowVat = true;
+    let vat, vatSource;
+    if (rowVat) { vat = rowVat; vatSource = 'row'; }
+    else if (fileVat) { vat = fileVat; vatSource = 'file'; }
+    else { vat = '별도'; vatSource = 'assumed'; }
+
+    lines.push({
+      name: name.trim(),
+      spec: col.spec >= 0 ? r[col.spec] : '',
+      unit: col.unit >= 0 ? r[col.unit] : '',
+      qty, unitPrice: price,
+      printed: amountMissing ? NaN : amount,
+      amountMissing, qtyAssumed,
+      vat, vatSource, vatRaw: rowVat ? rowRaw : ''
+    });
+  }
+  if (!lines.length) throw new Error('품목 행을 읽지 못했어요. 표 아래에 품목·수량·단가가 있는지 확인해 주세요.');
+
+  // 5) 업체명 (메타에 없으면 파일명에서)
+  let vendor = (meta.vendor || '').trim();
+  if (!vendor) {
+    vendor = fileName.replace(/\.[^.]+$/, '').replace(/^sample[_-]?[A-Za-z][_-]?/i, '').replace(/[_]+/g, ' ').trim() || '견적서';
+  }
+
+  const vatTypes = Array.from(new Set(lines.map(l => l.vat)));
+  return {
+    id: 'q' + (++uid),
+    fileName, vendor,
+    date: meta.date || '', no: meta.no || '', contact: meta.contact || '', note: meta.note || '',
+    vatDefault: fileVat || '별도',
+    vatExplicit: !!fileVat || anyRowVat,
+    vatTypes,
+    lines,
+    declaredTotal
+  };
+}
+
+/* ---------------------------------------------------------------------
+  5. 비교 계산
+   --------------------------------------------------------------------- */
+function vatCls(v) {
+  return v === '포함' ? 'incl' : v === '별도' ? 'excl' : v === '면세' ? 'exempt' : 'mixed';
+}
+
+function buildResult(quotes) {
+  /* 5-1. 줄 단위 정규화 */
+  const computed = quotes.map(q => {
+    const lines = q.lines.map(l => {
+      const qty = l.qty;
+      const price = l.unitPrice;
+      const calc = qty * price;
+      const hasPrinted = isFinite(l.printed);
+      const rawDiff = hasPrinted ? (l.printed - calc) : 0; // 표기 - 계산
+      const isMismatch = hasPrinted && Math.abs(rawDiff) >= 0.5;
+      const base = isMismatch ? calc : (hasPrinted ? l.printed : calc);
+
+      let supply, vatAmt, incl, unitSupply, unitIncl;
+      if (l.vat === '포함') {
+        incl = base;
+        supply = Math.round(base / 1.1);
+        vatAmt = incl - supply;
+        unitIncl = price;
+        unitSupply = price / 1.1;
+      } else if (l.vat === '면세') {
+        incl = base; supply = base; vatAmt = 0;
+        unitIncl = price; unitSupply = price;
+      } else { // 별도
+        supply = base;
+        vatAmt = Math.round(base * 0.1);
+        incl = supply + vatAmt;
+        unitSupply = price;
+        unitIncl = price * 1.1;
+      }
+      return Object.assign({}, l, {
+        calc, mismatch: isMismatch ? rawDiff : 0,
+        base, supply, vatAmt, incl, unitSupply, unitIncl
+      });
+    });
+
+    const supplyTotal = lines.reduce((a, l) => a + l.supply, 0);
+    const vatTotal = lines.reduce((a, l) => a + l.vatAmt, 0);
+    const inclTotal = lines.reduce((a, l) => a + l.incl, 0);
+    const printedSum = lines.reduce((a, l) => a + (l.amountMissing ? l.calc : l.printed), 0);
+    const calcSum = lines.reduce((a, l) => a + l.calc, 0);
+    const vatTypes = Array.from(new Set(lines.map(l => l.vat)));
+    const vatSummary = vatTypes.length === 1 ? vatTypes[0] : '혼재';
+    const declared = q.declaredTotal;
+    const totalDiff = declared != null ? declared - calcSum : null;        // 표기 합계 - 재계산 합계
+    const declaredVsPrinted = declared != null ? declared - printedSum : null;
+
+    // 수동 입력값 (배송비·최소주문금액·납기) — 비어 있으면 0 / 없음
+    const shipping = Math.max(0, toNum(q.shipRaw) || 0);
+    const minOrder = Math.max(0, toNum(q.minRaw) || 0);
+    const leadRaw = q.leadRaw || '';
+    const payTotal = inclTotal + shipping;
+    const minShort = minOrder > 0 && payTotal < minOrder;
+
+    return Object.assign({}, q, {
+      lines, supplyTotal, vatTotal, inclTotal, printedSum, calcSum,
+      vatTypes, vatSummary, totalDiff, declaredVsPrinted,
+      shipping, minOrder, leadRaw, payTotal, minShort,
+      assumedVat: lines.some(l => l.vatSource === 'assumed'),
+      hasAssumedQty: lines.some(l => l.qtyAssumed),
+      hasMissingAmount: lines.some(l => l.amountMissing),
+      lineMismatches: lines.filter(l => l.mismatch)
+    });
+  });
+
+  /* 5-2. 품목 매트릭스 */
+  const itemMap = new Map();
+  computed.forEach((q, qi) => {
+    q.lines.forEach(l => {
+      const key = normKey(l.name);
+      let it = itemMap.get(key);
+      if (!it) {
+        it = { key, name: l.name, specs: new Set(), units: new Set(), cells: new Array(computed.length).fill(null) };
+        itemMap.set(key, it);
+      }
+      if (l.spec) it.specs.add(l.spec);
+      if (l.unit) it.units.add(l.unit);
+      let cell = it.cells[qi];
+      if (!cell) { cell = { qty: 0, incl: 0, supply: 0, lines: [] }; it.cells[qi] = cell; }
+      cell.qty += l.qty; cell.incl += l.incl; cell.supply += l.supply; cell.lines.push(l);
+    });
+  });
+  const items = Array.from(itemMap.values());
+  items.forEach(it => it.cells.forEach(cell => {
+    if (!cell) return;
+    cell.unitIncl = cell.qty ? cell.incl / cell.qty : 0;
+    cell.unitSupply = cell.qty ? cell.supply / cell.qty : 0;
+    cell.mismatchLine = cell.lines.find(l => l.mismatch) || null;
+  }));
+
+  /* 5-3. 품목별 최저·차이 */
+  const itemStats = items.map(it => {
+    const present = [];
+    it.cells.forEach((cell, qi) => { if (cell) present.push({ qi, cell, unit: cell.unitIncl }); });
+    const units = present.map(p => p.unit);
+    const minUnit = Math.min.apply(null, units);
+    const maxUnit = Math.max.apply(null, units);
+    const lows = present.filter(p => p.unit - minUnit < 0.005).map(p => p.qi);
+    const incls = present.map(p => p.cell.incl);
+    const minLine = Math.min.apply(null, incls);
+    const maxLine = Math.max.apply(null, incls);
+    return { it, present, minUnit, maxUnit, lows, qty: present[0].cell.qty, minLine, maxLine, saving: maxLine - minLine };
+  });
+  const mixTotal = itemStats.reduce((a, s) => a + s.minLine, 0);
+
+  /* 5-4. 순위 — 배송비까지 더한 실결제 예상액 기준 */
+  const ranked = computed.slice().sort((a, b) => a.payTotal - b.payTotal);
+  const lowestTotal = ranked.length ? ranked[0].payTotal : 0;
+  ranked.forEach((q, i) => { q.rank = i + 1; q.deltaFromLow = q.payTotal - lowestTotal; });
+
+  /* 5-5. 이상 탐지 */
+  const issues = [];
+  const allVatTypes = Array.from(new Set(computed.reduce((a, q) => a.concat(q.vatTypes), [])));
+
+  // 5-5-1. 부가세 조건 혼재
+  if (allVatTypes.length > 1) {
+    const cnt = t => computed.filter(q => q.vatSummary === t).length;
+    const hasIncl = cnt('포함') > 0, hasExcl = cnt('별도') > 0;
+    const vendorList = computed.map(q => `${q.vendor} · ${q.vatSummary}`);
+    issues.push({
+      sev: 'warn', tag: '부가세 혼재',
+      title: `부가세 조건 혼재 — 포함 ${cnt('포함')}곳 · 별도 ${cnt('별도')}곳${cnt('면세') ? ' · 면세 ' + cnt('면세') + '곳' : ''}`,
+      desc: (hasIncl && hasExcl)
+        ? '포함 견적은 세금이 이미 들어 있어 그대로 비교하면 약 10% 비싸 보입니다. 모두 <b>부가세 포함 기준</b>으로 환산했습니다.'
+        : '견적서마다 부가세 기준이 다릅니다. 모두 <b>부가세 포함 기준</b>으로 환산했습니다.',
+      list: vendorList,
+      plain: `견적서마다 부가세 조건이 다릅니다(${vendorList.join(' / ')}). 모두 부가세 포함 기준으로 환산해 비교했습니다.`
+    });
+  }
+  computed.forEach(q => {
+    if (q.vatTypes.length > 1) {
+      issues.push({
+        sev: 'warn', tag: '부가세 혼재',
+        title: `${q.vendor} — 한 견적서 안에 부가세 조건이 섞여 있음`,
+        desc: '같은 견적서에 포함·별도 행이 섞여 있어 행별 표기 기준으로 환산했습니다.',
+        plain: `${q.vendor}: 견적서 안에 부가세 조건 혼재 — 행별 표기 기준으로 환산.`
+      });
+    }
+  });
+
+  // 5-5-2. 수량×단가 오기
+  computed.forEach(q => {
+    q.lineMismatches.forEach(l => {
+      const diff = l.printed - l.calc;
+      const dir = diff < 0 ? `${fmt(Math.abs(diff))}원 적게 기재` : `${fmt(diff)}원 많게 기재`;
+      issues.push({
+        sev: 'danger', tag: '계산 오기',
+        title: `계산 오기 — ${esc(q.vendor)} · ${esc(l.name)}`,
+        desc: `수량 ${fmt(l.qty)} × 단가 ${fmt(l.unitPrice)}원 = <b>${fmt(l.calc)}원</b> · 표기금액 <b>${fmt(l.printed)}원</b> (${dir}). 비교에는 ${fmt(l.calc)}원 반영.`,
+        formula: `수량 ${fmt(l.qty)} × 단가 ${fmt(l.unitPrice)}원 = ${fmt(l.calc)}원  ≠  표기금액 ${fmt(l.printed)}원 (${diff < 0 ? '-' : '+'}${fmt(Math.abs(diff))}원)`,
+        plain: `${q.vendor} · ${l.name}: 수량 ${fmt(l.qty)} × 단가 ${fmt(l.unitPrice)}원 = ${fmt(l.calc)}원인데 표기금액이 ${fmt(l.printed)}원 (${dir}). 비교에는 ${fmt(l.calc)}원 반영.`
+      });
+    });
+  });
+
+  // 5-5-3. 합계 불일치
+  computed.forEach(q => {
+    if (q.declaredTotal == null) return;
+    if (Math.abs(q.totalDiff) >= 0.5) {
+      const d = q.totalDiff;
+      const dir = d > 0 ? `${fmt(d)}원 많게` : `${fmt(Math.abs(d))}원 적게`;
+      issues.push({
+        sev: 'danger', tag: '합계 불일치',
+        title: `합계 불일치 — ${esc(q.vendor)}`,
+        desc: `표기 합계 <b>${fmt(q.declaredTotal)}원</b> ≠ 재계산 합계 <b>${fmt(q.calcSum)}원</b> (${dir} 기재).`,
+        formula: `표기 합계 ${fmt(q.declaredTotal)}원  ≠  재계산 합계 ${fmt(q.calcSum)}원`,
+        plain: `${q.vendor}: 표기 합계 ${fmt(q.declaredTotal)}원 vs 수량×단가 재계산 합계 ${fmt(q.calcSum)}원 (${fmt(Math.abs(d))}원 차이).`
+      });
+    } else if (q.declaredVsPrinted != null && Math.abs(q.declaredVsPrinted) >= 0.5) {
+      issues.push({
+        sev: 'danger', tag: '합계 불일치',
+        title: `합계 불일치 — ${esc(q.vendor)}`,
+        desc: `표기 합계(${fmt(q.declaredTotal)}원)가 표기금액 열의 합(${fmt(q.printedSum)}원)과 다릅니다.`,
+        formula: `표기 합계 ${fmt(q.declaredTotal)}원  ≠  표기금액 합 ${fmt(q.printedSum)}원`,
+        plain: `${q.vendor}: 표기 합계 ${fmt(q.declaredTotal)}원 vs 표기금액 합 ${fmt(q.printedSum)}원.`
+      });
+    }
+  });
+
+  // 5-5-4. 품목 누락
+  computed.forEach((q, qi) => {
+    const missing = items.filter(it => !it.cells[qi]);
+    if (missing.length && items.length > 1) {
+      issues.push({
+        sev: 'warn', tag: '품목 누락',
+        title: `${esc(q.vendor)} — ${missing.length}개 품목 미제출`,
+        desc: `미제출: ${missing.map(m => esc(m.name)).join(', ')} — 총액에 포함하지 않았습니다.`,
+        plain: `${q.vendor}: ${missing.length}개 품목 미제출 (${missing.map(m => m.name).join(', ')}).`
+      });
+    }
+  });
+
+  // 5-5-5. 표기대로 고르면 1위가 바뀌는지
+  const naiveIncl = q => {
+    const t = q.vatSummary === '포함' ? '포함' : q.vatSummary === '면세' ? '면세' : '별도';
+    return t === '별도' ? q.printedSum * 1.1 : q.printedSum;
+  };
+  let naiveWinner = null;
+  if (ranked.length > 1) {
+    const naiveRanked = computed.slice().sort((a, b) => naiveIncl(a) - naiveIncl(b));
+    naiveWinner = naiveRanked[0];
+    const winner = ranked[0];
+    if (naiveWinner.vendor !== winner.vendor && naiveIncl(naiveWinner) < naiveIncl(winner) - 0.5) {
+      const correctGap = naiveWinner.payTotal - winner.payTotal;
+      const shipTxt = computed.some(q => q.shipping > 0) ? ' (배송비 포함)' : '';
+      issues.push({
+        sev: 'insight', tag: '결론 반전',
+        title: '표기대로 고르면 1순위가 바뀝니다',
+        desc: `표기대로면 <b>${esc(naiveWinner.vendor)}</b> ${fmt(naiveIncl(naiveWinner))}원이 최저로 보이지만, 환산·오기 보정 후엔${shipTxt} <b>${esc(winner.vendor)}</b> ${fmt(winner.payTotal)}원이 최저입니다 (${esc(naiveWinner.vendor)} ${fmt(naiveWinner.payTotal)}원, +${fmt(correctGap)}원).`,
+        formula: `표기대로: ${naiveWinner.vendor} ${fmt(naiveIncl(naiveWinner))}원  →  바로잡으면: ${winner.vendor} ${fmt(winner.payTotal)}원 (${naiveWinner.vendor} ${fmt(naiveWinner.payTotal)}원)`,
+        plain: `표기 합계대로면 ${naiveWinner.vendor}(${fmt(naiveIncl(naiveWinner))}원)가 최저로 보이나, 부가세 환산·오기 보정 후에는 ${winner.vendor}(${fmt(winner.payTotal)}원)가 최저 (${naiveWinner.vendor} ${fmt(naiveWinner.payTotal)}원, +${fmt(correctGap)}원).`
+      });
+    }
+  }
+
+  // 5-5-6. 참고 (가정)
+  computed.forEach(q => {
+    if (q.assumedVat) {
+      issues.push({
+        sev: 'info', tag: '참고',
+        title: `${esc(q.vendor)} — 부가세 구분 미표기`,
+        desc: '부가세 표기가 없어 <b>별도</b>로 가정했습니다. 다르면 부가세구분 열을 추가해 다시 불러오세요.',
+        plain: `${q.vendor}: 부가세 구분 미표기 → 별도로 가정.`
+      });
+    }
+    if (q.hasAssumedQty) {
+      issues.push({
+        sev: 'info', tag: '참고',
+        title: `${esc(q.vendor)} — 수량 빈 품목 있음`,
+        desc: '수량이 빈 품목은 수량 1로 계산했습니다.',
+        plain: `${q.vendor}: 수량 누락 행은 수량 1로 처리.`
+      });
+    }
+  });
+
+  return { computed, ranked, items, itemStats, issues, lowestTotal, mixTotal, naiveWinner, generatedAt: new Date() };
+}
+
+/* ---------------------------------------------------------------------
+  6. 화면 렌더링
+   --------------------------------------------------------------------- */
+function render() {
+  const has = state.quotes.length > 0;
+  $('#hero').classList.toggle('hidden', has);
+  $('#vendor-chips').classList.toggle('hidden', !has);
+  $('#btn-clear').classList.toggle('hidden', !has);
+  // 빈 화면에서는 히어로의 큰 데모 버튼 1개만 — 툴바 데모 버튼은 결과가 있을 때만 보여준다
+  $('#btn-demo').classList.toggle('hidden', !has);
+  $('#results').classList.toggle('hidden', !has);
+  alertsOpen = false;
+  renderChips();
+  renderLoadErrors();
+  if (has) {
+    state.result = buildResult(state.quotes);
+    state.result.loadFailures = state.failed.slice();
+    renderResult(state.result);
+  } else {
+    state.result = null;
+  }
+}
+
+/* 불러오지 못한 파일을 토스트로만 알리고 사라지게 두지 않는다 — 결과(top)에 계속 표시 */
+function renderLoadErrors() {
+  const el = $('#load-errors');
+  if (!state.failed.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  const n = state.failed.length;
+  const hasQuotes = state.quotes.length > 0;
+  const list = state.failed.map(f => `<li>${esc(f.name)} — ${esc(f.reason)}</li>`).join('');
+  const desc = hasQuotes
+    ? '이 파일들은 <b>비교에서 제외</b>했습니다. 아래 결과는 실제로 불러온 견적서만 기준입니다 — 빠진 업체는 형식을 고쳐 다시 넣어 주세요.'
+    : '지원 형식은 <b>CSV · TSV · TXT · XLSX</b> · PDF·구형 .xls 미지원.';
+  el.innerHTML = `<div class="alert danger" data-tag="불러오기 실패">
+    <div class="a-ico" aria-hidden="true">⛔</div>
+    <div class="a-body">
+      <div class="a-head"><span class="a-tag">불러오기 실패</span><span class="a-title">파일 ${n}장을 읽지 못했습니다 — ${hasQuotes ? '비교에서 빠졌습니다' : '비교를 시작하지 못했습니다'}</span></div>
+      <div class="a-desc">${desc}</div>
+      <ul class="a-list">${list}</ul>
+    </div>
+  </div>`;
+  el.classList.remove('hidden');
+}
+
+function renderChips() {
+  const el = $('#vendor-chips');
+  el.innerHTML = state.quotes.map((q, i) => {
+    const types = Array.from(new Set(q.lines.map(l => l.vat)));
+    const vat = types.length === 1 ? types[0] : '혼재';
+    return `<span class="vchip" title="${esc(q.fileName)}${q.note ? ' · ' + esc(q.note) : ''}">
+      <span class="vfname">${esc(q.fileName)}</span>
+      <span class="vdot">·</span>
+      <span class="vname">${esc(q.vendor)}</span>
+      <span class="vat-pill ${vatCls(vat)}">VAT ${esc(vat)}</span>
+      <button type="button" class="chip-x" data-idx="${i}" aria-label="${esc(q.vendor)} 삭제">×</button>
+    </span>`;
+  }).join('');
+  $$('.chip-x', el).forEach(b => {
+    b.addEventListener('click', () => {
+      state.quotes.splice(Number(b.dataset.idx), 1);
+      render();
+    });
+  });
+}
+
+function alertHTML(i) {
+  const ico = i.sev === 'danger' ? '⛔' : i.sev === 'warn' ? '⚠️' : i.sev === 'insight' ? '💡' : 'ℹ️';
+  return `<div class="alert ${i.sev}" data-tag="${esc(i.tag)}">
+    <div class="a-ico" aria-hidden="true">${ico}</div>
+    <div class="a-body">
+      <div class="a-head"><span class="a-tag">${esc(i.tag)}</span><span class="a-title">${i.title}</span></div>
+      <div class="a-desc">${i.desc}</div>
+      ${i.formula ? `<div class="a-formula">${esc(i.formula)}</div>` : ''}
+      ${i.list ? `<ul class="a-list">${i.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    </div>
+  </div>`;
+}
+
+function vcaptionText(q) {
+  return q.shipping > 0
+    ? `실결제 예상액 · 부가세 포함 ${fmt(q.inclTotal)}원 + 배송비 ${fmt(q.shipping)}원`
+    : '부가세 포함 총액 · 비교 기준';
+}
+function vdeltaText(q) {
+  return q.rank === 1 ? '🏆 최저가' : '최저가 대비 +' + fmt(q.deltaFromLow) + '원';
+}
+function vrowsHTML(q) {
+  const declaredLine = q.declaredTotal != null
+    ? `${fmt(q.declaredTotal)}원 <small>(${esc(q.vatSummary)})</small>`
+    : '-';
+  return `<div class="vrow"><span>공급가액</span><b>${fmt(q.supplyTotal)}원</b></div>
+      <div class="vrow"><span>부가세</span><b>${fmt(q.vatTotal)}원</b></div>
+      ${q.shipping > 0 ? `<div class="vrow"><span>배송비</span><b>${fmt(q.shipping)}원</b></div>` : ''}
+      <div class="vrow"><span>견적서 표기 합계</span><b>${declaredLine}</b></div>`;
+}
+function vleadHTML(q) {
+  return q.leadRaw ? `<div class="vlead">🚚 납기 · ${esc(q.leadRaw)}</div>` : '';
+}
+function vshortHTML(q) {
+  if (!q.minShort) return '';
+  return `<div class="vshort">⚠️ 최소주문 미달 — 최소주문 ${fmt(q.minOrder)}원 · ${fmt(q.minOrder - q.payTotal)}원 부족</div>`;
+}
+function vendorCardHTML(q) {
+  const isLow = q.rank === 1;
+  const warn = (q.declaredTotal != null && Math.abs(q.totalDiff) >= 0.5)
+    ? `<div class="vwarn">⚠️ 표기 합계 오기 — 재계산 ${fmt(q.calcSum)}원</div>` : '';
+  return `<article class="vcard ${isLow ? 'is-lowest' : ''}" data-vendor="${esc(q.vendor)}" data-qid="${esc(q.id)}" data-rank="${q.rank}">
+    <div class="vcard-top">
+      <span class="rank ${isLow ? 'r1' : ''}">${q.rank}위</span>
+      <h3 class="vname">${esc(q.vendor)}</h3>
+      <span class="vat-pill ${vatCls(q.vatSummary)}">VAT ${esc(q.vatSummary)}</span>
+    </div>
+    <div class="vtotal">${fmt(q.payTotal)}<span class="won">원</span></div>
+    <div class="vcaption">${esc(vcaptionText(q))}</div>
+    <div class="vrows">${vrowsHTML(q)}</div>
+    <div class="vdelta ${isLow ? 'low' : 'up'}">${vdeltaText(q)}</div>
+    ${warn}
+    ${vleadHTML(q)}
+    ${vshortHTML(q)}
+    <div class="vspacer"></div>
+    <div class="vinputs">
+      <label class="vinp"><span>배송비(원)</span><input type="text" inputmode="numeric" autocomplete="off" data-qid="${esc(q.id)}" data-field="shipRaw" value="${esc(q.shipRaw || '')}" placeholder="0" aria-label="${esc(q.vendor)} 배송비(원)"></label>
+      <label class="vinp"><span>최소주문(원)</span><input type="text" inputmode="numeric" autocomplete="off" data-qid="${esc(q.id)}" data-field="minRaw" value="${esc(q.minRaw || '')}" placeholder="제한 없음" aria-label="${esc(q.vendor)} 최소주문금액(원)"></label>
+      <label class="vinp vinp-lead"><span>납기(일/메모)</span><input type="text" autocomplete="off" data-qid="${esc(q.id)}" data-field="leadRaw" value="${esc(q.leadRaw || '')}" placeholder="예: 3일 / 익일" aria-label="${esc(q.vendor)} 납기(일/메모)"></label>
+    </div>
+  </article>`;
+}
+
+/* 카드 숫자·배지·순위를 입력 중에도 입력칸 포커스를 잃지 않고 제자리에서 갱신 */
+function updateCardEl(el, q) {
+  const isLow = q.rank === 1;
+  el.classList.toggle('is-lowest', isLow);
+  el.dataset.rank = String(q.rank);
+  const rk = $('.rank', el);
+  rk.textContent = `${q.rank}위`;
+  rk.classList.toggle('r1', isLow);
+  $('.vtotal', el).innerHTML = `${fmt(q.payTotal)}<span class="won">원</span>`;
+  $('.vcaption', el).textContent = vcaptionText(q);
+  $('.vrows', el).innerHTML = vrowsHTML(q);
+  const dl = $('.vdelta', el);
+  dl.className = 'vdelta ' + (isLow ? 'low' : 'up');
+  dl.textContent = vdeltaText(q);
+  const warn = $('.vwarn', el);
+  const needWarn = q.declaredTotal != null && Math.abs(q.totalDiff) >= 0.5;
+  if (needWarn && !warn) dl.insertAdjacentHTML('afterend', `<div class="vwarn">⚠️ 표기 합계 오기 — 재계산 ${fmt(q.calcSum)}원</div>`);
+  else if (!needWarn && warn) warn.remove();
+  const inputs = $('.vinputs', el);
+  const anchor = $('.vspacer', el) || inputs;
+  let leadEl = $('.vlead', el);
+  if (q.leadRaw) {
+    if (!leadEl) { leadEl = document.createElement('div'); leadEl.className = 'vlead'; anchor.parentNode.insertBefore(leadEl, anchor); }
+    leadEl.textContent = `🚚 납기 · ${q.leadRaw}`;
+  } else if (leadEl) leadEl.remove();
+  let shortEl = $('.vshort', el);
+  if (q.minShort) {
+    if (!shortEl) { shortEl = document.createElement('div'); shortEl.className = 'vshort'; anchor.parentNode.insertBefore(shortEl, anchor); }
+    shortEl.textContent = `⚠️ 최소주문 미달 — 최소주문 ${fmt(q.minOrder)}원 · ${fmt(q.minOrder - q.payTotal)}원 부족`;
+  } else if (shortEl) shortEl.remove();
+}
+
+function itemNote(st, computed) {
+  const notes = [];
+  st.present.forEach(p => {
+    const mis = p.cell.mismatchLine;
+    if (mis) notes.push(`⚠️ ${computed[p.qi].vendor} 표기금액 ${fmt(mis.printed)}원 ≠ 수량×단가 ${fmt(mis.calc)}원`);
+  });
+  return notes.join(' / ');
+}
+
+function compareTableHTML(res) {
+  const { computed, items, itemStats } = res;
+  const shortName = name => String(name).replace(/^\(주\)\s*/, '').replace(/^주식회사\s*/, '').trim();
+
+  let h = '<table class="cmp" id="cmp-table"><thead><tr>';
+  h += '<th class="col-item sticky-col">품목명</th><th class="col-spec">규격</th><th class="col-qty num">수량</th>';
+  computed.forEach(q => {
+    h += `<th class="col-vendor" data-vendor="${esc(shortName(q.vendor))}"><div class="vh-name">${esc(shortName(q.vendor))}</div><span class="vat-pill sm ${vatCls(q.vatSummary)}">VAT ${esc(q.vatSummary)}</span></th>`;
+  });
+  h += '<th class="col-best">최저가 업체</th><th class="col-save num">최고가 대비<br>절감액</th></tr></thead><tbody>';
+
+  itemStats.forEach(st => {
+    const it = st.it;
+    const specText = Array.from(it.specs).join(' / ') || '-';
+    const unitText = Array.from(it.units)[0] || '';
+    const hasMis = st.present.some(p => p.cell.mismatchLine);
+    const bestNames = st.lows.map(qi => shortName(computed[qi].vendor)).join(' · ');
+    const save = st.maxLine - st.minLine;
+    h += `<tr class="${hasMis ? 'row-warn' : ''}" data-item="${esc(it.name)}">`;
+    h += `<td class="col-item sticky-col"><b>${esc(it.name)}</b>${hasMis ? ' <span class="mini-warn" title="수량×단가와 표기금액이 다릅니다">⚠️</span>' : ''}</td>`;
+    h += `<td class="col-spec">${esc(specText)}</td>`;
+    h += `<td class="col-qty num">${fmt(st.qty)}${unitText ? ` <small>${esc(unitText)}</small>` : ''}</td>`;
+    computed.forEach((q, qi) => {
+      const cell = it.cells[qi];
+      if (!cell) { h += '<td class="vc missing">미제출</td>'; return; }
+      const isLow = st.lows.includes(qi);
+      const deltaUnit = cell.unitIncl - st.minUnit;
+      const mis = cell.mismatchLine;
+      h += `<td class="vc ${isLow ? 'lowest' : ''}" data-vendor="${esc(shortName(q.vendor))}" data-low="${isLow ? '1' : '0'}">`;
+      h += `<div class="vu"><span class="vunum">${fmt(cell.unitIncl)}</span><span class="won">원</span>${isLow ? '<span class="low-badge">최저</span>' : ''}</div>`;
+      h += `<div class="vsub">공급 ${fmt(cell.unitSupply)}원${isLow ? '' : ` · <span class="delta">+${fmt(deltaUnit)}</span>`}</div>`;
+      if (mis) h += `<div class="vmiss">⚠️ 표기 ${fmt(mis.printed)} ≠ 계산 ${fmt(mis.calc)}</div>`;
+      h += '</td>';
+    });
+    h += `<td class="col-best">${esc(bestNames)}</td>`;
+    h += `<td class="col-save num">${save > 0.5 ? fmt(save) + '원' : '-'}</td>`;
+    h += '</tr>';
+  });
+  h += '</tbody><tfoot>';
+
+  // 합계 행 (정규화)
+  const winner = res.ranked[0];
+  const high = res.ranked[res.ranked.length - 1];
+  const anyShip = computed.some(q => q.shipping > 0);
+  if (!anyShip) {
+    h += '<tr class="tf-total"><td class="sticky-col tf-label" colspan="3">부가세 포함 합계<small>정규화 비교 기준</small></td>';
+    computed.forEach(q => {
+      h += `<td class="vc tf-cell" data-vendor="${esc(shortName(q.vendor))}">
+      <div class="tf-num">${fmt(q.inclTotal)}원${q.rank === 1 ? '<span class="low-badge">최저</span>' : ''}</div>
+      <div class="tf-sub">${q.rank === 1 ? '최저가' : '최저가 대비 +' + fmt(q.deltaFromLow) + '원'}</div>
+    </td>`;
+    });
+    h += `<td class="col-best">${esc(shortName(winner.vendor))}</td><td class="col-save num">${high.inclTotal > winner.inclTotal + 0.5 ? fmt(high.inclTotal - winner.inclTotal) + '원' : '-'}</td></tr>`;
+  } else {
+    h += '<tr class="tf-total"><td class="sticky-col tf-label" colspan="3">부가세 포함 합계<small>정규화 비교 기준</small></td>';
+    computed.forEach(q => {
+      h += `<td class="vc tf-cell" data-vendor="${esc(shortName(q.vendor))}"><div class="tf-num" style="font-size:14.5px">${fmt(q.inclTotal)}원</div><div class="tf-sub">${q.shipping > 0 ? '+ 배송비 ' + fmt(q.shipping) + '원' : '배송비 없음'}</div></td>`;
+    });
+    h += '<td class="col-best" style="color:#94a3b8;font-weight:700">–</td><td class="col-save num" style="color:#94a3b8">–</td></tr>';
+    h += '<tr class="tf-ship"><td class="sticky-col tf-label" colspan="3">배송비<small>카드에 입력한 값</small></td>';
+    computed.forEach(q => {
+      h += `<td class="vc tf-cell" data-vendor="${esc(shortName(q.vendor))}"><div class="tf-num" style="font-size:14px;color:#475569">${q.shipping > 0 ? fmt(q.shipping) + '원' : '–'}</div></td>`;
+    });
+    h += '<td class="col-best" style="color:#94a3b8;font-weight:700">–</td><td class="col-save num" style="color:#94a3b8">–</td></tr>';
+    h += '<tr class="tf-pay"><td class="sticky-col tf-label" colspan="3">실결제 예상액<small>부가세 포함 합계 + 배송비</small></td>';
+    computed.forEach(q => {
+      h += `<td class="vc tf-cell" data-vendor="${esc(shortName(q.vendor))}">
+      <div class="tf-num">${fmt(q.payTotal)}원${q.rank === 1 ? '<span class="low-badge">최저</span>' : ''}</div>
+      <div class="tf-sub">${q.rank === 1 ? '최저가' : '최저가 대비 +' + fmt(q.deltaFromLow) + '원'}</div>
+      ${q.minShort ? '<div class="tf-sub warn">⚠️ 최소주문 미달</div>' : ''}
+    </td>`;
+    });
+    h += `<td class="col-best">${esc(shortName(winner.vendor))}</td><td class="col-save num">${high.payTotal > winner.payTotal + 0.5 ? fmt(high.payTotal - winner.payTotal) + '원' : '-'}</td></tr>`;
+  }
+
+  // 표기 합계 행 (참고)
+  h += '<tr class="tf-printed"><td class="sticky-col tf-label" colspan="3">견적서 표기 합계<small>VAT 조건 그대로 · 참고용</small></td>';
+  computed.forEach(q => {
+    const bad = q.declaredTotal != null && Math.abs(q.totalDiff) >= 0.5;
+    h += `<td class="vc tf-cell" data-vendor="${esc(shortName(q.vendor))}">
+      <div class="tf-num" style="font-size:14px;color:#475569">${q.declaredTotal != null ? fmt(q.declaredTotal) + '원' : '표기 없음'}</div>
+      <div class="tf-sub ${bad ? 'warn' : ''}">VAT ${esc(q.vatSummary)}${bad ? ' · 오기 ⚠️' : ''}</div>
+    </td>`;
+  });
+  h += '<td class="col-best" style="color:#94a3b8;font-weight:700">–</td><td class="col-save num" style="color:#94a3b8">–</td></tr>';
+  h += '</tfoot></table>';
+  return h;
+}
+
+function renderMixNote(res) {
+  const el = $('#mix-note');
+  if (res.items.length < 2 || res.ranked.length < 2) { el.classList.add('hidden'); return; }
+  const top = res.ranked[0];
+  const save = top.payTotal - res.mixTotal;
+  if (save > 0.5) {
+    el.innerHTML = `💡 <b>품목별 최저가 조합 ${fmt(res.mixTotal)}원</b> · 최저 업체(${esc(top.vendor)} ${fmt(top.payTotal)}원)보다 <b>${fmt(save)}원</b> 절감 <span style="font-weight:600;color:#4c4f9c">(배송비·최소주문 미반영)</span>`;
+  } else {
+    el.innerHTML = `💡 품목별 최저가 조합 ${fmt(res.mixTotal)}원 — 한 업체에 몰아주는 편이 실무상 낫습니다 (${esc(top.vendor)} ${fmt(top.payTotal)}원)`;
+  }
+  el.classList.remove('hidden');
+}
+
+/* 경고 접기 — 요약 1줄 + 상세 보기 토글 (불러오기 실패 배너 #load-errors는 별도라 항상 펼쳐짐) */
+let alertsOpen = false;
+function renderAlerts(res) {
+  const wrap = $('#alert-summary-wrap');
+  const sum = $('#alert-summary');
+  const box = $('#alerts');
+  const btn = $('#btn-alert-toggle');
+  if (!res.issues.length) {
+    wrap.className = 'alert-summary-wrap hidden';
+    sum.innerHTML = '';
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    return;
+  }
+  const seen = new Map();
+  res.issues.forEach(i => {
+    if (i.sev === 'danger' || i.sev === 'warn') {
+      const t = seen.get(i.tag) || { sev: i.sev, count: 0 };
+      t.count++;
+      if (i.sev === 'danger') t.sev = 'danger';
+      seen.set(i.tag, t);
+    }
+  });
+  const parts = [];
+  seen.forEach((v, k) => parts.push(`<span class="${v.sev === 'danger' ? 'as-danger' : 'as-warn'}">${v.sev === 'danger' ? '⛔' : '⚠️'} ${esc(k)} ${v.count}</span>`));
+  const ins = res.issues.filter(i => i.sev === 'insight').length;
+  if (ins) parts.push('<span class="as-insight">💡 1순위 반전 있음</span>');
+  const info = res.issues.filter(i => i.sev === 'info').length;
+  if (info) parts.push(`<span class="as-info">ℹ️ 참고 ${info}</span>`);
+  const dangerCnt = res.issues.filter(i => i.sev === 'danger').length;
+  const warnCnt = res.issues.filter(i => i.sev === 'warn').length;
+  const mini = [];
+  if (dangerCnt) mini.push(`<span class="as-danger">⛔ ${dangerCnt}</span>`);
+  if (warnCnt) mini.push(`<span class="as-warn">⚠️ ${warnCnt}</span>`);
+  if (ins) mini.push('<span class="as-insight">💡 1순위 반전</span>');
+  if (info) mini.push(`<span class="as-info">ℹ️ ${info}</span>`);
+  const hasDanger = res.issues.some(i => i.sev === 'danger');
+  const cls = hasDanger ? 'danger' : seen.size ? '' : (ins ? 'insight' : 'info');
+  wrap.className = 'alert-summary-wrap' + (cls ? ' ' + cls : '');
+  const ico = hasDanger ? '⛔' : seen.size ? '⚠️' : ins ? '💡' : 'ℹ️';
+  sum.innerHTML = `<span class="as-ico" aria-hidden="true">${ico}</span><span class="as-text"><b>이상 탐지 ${res.issues.length}건</b><span class="as-full"><span class="as-sep">·</span>${parts.join('<span class="as-sep">·</span>')}</span><span class="as-mini"><span class="as-sep">·</span>${mini.join('<span class="as-sep">·</span>')}</span></span>`;
+  box.innerHTML = res.issues.map(alertHTML).join('');
+  box.classList.toggle('hidden', !alertsOpen);
+  btn.setAttribute('aria-expanded', alertsOpen ? 'true' : 'false');
+  btn.textContent = alertsOpen ? '접기 ▴' : '상세 보기 ▾';
+}
+
+function updateScrollHint() {
+  const wrap = $('#table-wrap');
+  const sc = $('#table-scroll');
+  if (!wrap || !sc) return;
+  const can = wrap.scrollWidth > wrap.clientWidth + 4;
+  sc.classList.toggle('scrollable', can);
+  sc.classList.toggle('at-end', can && wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4);
+}
+
+function renderResult(res) {
+  const n = res.computed.length;
+  $('#result-sub').textContent = `${fmtDateTime(new Date())} 기준 · 견적서 ${n}장 · 품목 ${res.items.length}종`;
+
+  // 요약 칩 — 개수는 result-sub에 이미 있으므로 경고 태그 칩은 뺄다 (경고는 아래 요약 배너가 담당)
+  const chips = [];
+  if (!res.issues.length) chips.push('<span class="chip ok">✅ 이상 탐지 없음</span>');
+  const chipsEl = $('#stat-chips');
+  chipsEl.innerHTML = chips.join('');
+  chipsEl.classList.toggle('hidden', !chips.length);
+
+  $('#summary').innerHTML = res.ranked.map(vendorCardHTML).join('');
+  $('#table-wrap').innerHTML = compareTableHTML(res);
+  renderAlerts(res);
+  renderMixNote(res);
+  updateScrollHint();
+
+  $('#footnote').innerHTML = '<b>환산</b> 별도 ×1.1 · 포함 ÷1.1 · 면세 그대로 · 표기금액 ≠ 수량×단가면 재계산 반영<br>파일은 브라우저 안에서만 처리 — 외부 전송 없음';
+}
+
+/* ---------------------------------------------------------------------
+  7. 내보내기 — CSV · XLSX(순수 JS ZIP) · 요약 텍스트
+   --------------------------------------------------------------------- */
+function csvCell(v) {
+  const s = v == null ? '' : String(v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvRow(arr) { return arr.map(csvCell).join(','); }
+
+function buildCsvString(res) {
+  const out = [];
+  out.push(csvRow(['로컬 견적 비교기 — 견적 비교 결과']));
+  out.push(csvRow(['생성일시', fmtDateTime(new Date())]));
+  out.push(csvRow(['비교 기준', '부가세 포함 총액 (부가세 별도 견적 ×1.1 / 포함 견적 ÷1.1 환산)']));
+  out.push('');
+  out.push(csvRow(['[업체별 요약]']));
+  out.push(csvRow(['순위', '업체명', '부가세 구분', '공급가액 합계', '부가세 합계', '부가세 포함 총액', '최저가 대비(원)', '견적서 표기 합계', '비고', '배송비(원)', '실결제 예상액(원)', '최소주문금액(원)', '최소주문 미달', '납기']));
+  res.ranked.forEach(q => {
+    out.push(csvRow([
+      q.rank, q.vendor, q.vatSummary,
+      Math.round(q.supplyTotal), Math.round(q.vatTotal), Math.round(q.inclTotal),
+      Math.round(q.rank === 1 ? 0 : q.deltaFromLow),
+      q.declaredTotal != null ? Math.round(q.declaredTotal) : '',
+      q.note || '',
+      Math.round(q.shipping), Math.round(q.payTotal), Math.round(q.minOrder),
+      q.minShort ? '미달' : '', q.leadRaw || ''
+    ]));
+  });
+  out.push('');
+  out.push(csvRow(['[품목별 비교 — 부가세 포함 단가(원) / 금액(원)]']));
+  const vh = [];
+  res.computed.forEach(q => vh.push(`${q.vendor} 단가`, `${q.vendor} 금액`));
+  out.push(csvRow(['품목명', '규격', '수량', '단위'].concat(vh, ['최저가 업체', '최고가 대비 절감액(원)', '비고'])));
+  res.itemStats.forEach(st => {
+    const it = st.it;
+    const row = [it.name, Array.from(it.specs).join(' / '), st.qty, Array.from(it.units)[0] || ''];
+    res.computed.forEach((q, qi) => {
+      const c = it.cells[qi];
+      if (!c) row.push('미제출', '');
+      else row.push(Math.round(c.unitIncl), Math.round(c.incl));
+    });
+    row.push(st.lows.map(qi => res.computed[qi].vendor).join(' / '));
+    row.push(Math.round(st.maxLine - st.minLine));
+    row.push(itemNote(st, res.computed));
+    out.push(csvRow(row));
+  });
+  const totRow = ['부가세 포함 합계', '', '', ''];
+  res.computed.forEach(q => totRow.push('', Math.round(q.inclTotal)));
+  totRow.push(res.ranked[0].vendor, '', '');
+  out.push(csvRow(totRow));
+  const printRow = ['견적서 표기 합계', '', '', ''];
+  res.computed.forEach(q => printRow.push('', q.declaredTotal != null ? Math.round(q.declaredTotal) : ''));
+  printRow.push('', '', '');
+  out.push(csvRow(printRow));
+  const shipRow = ['배송비', '', '', ''];
+  res.computed.forEach(q => shipRow.push('', Math.round(q.shipping)));
+  shipRow.push('', '', '');
+  out.push(csvRow(shipRow));
+  const payRow = ['실결제 예상액(부가세 포함+배송비)', '', '', ''];
+  res.computed.forEach(q => payRow.push('', Math.round(q.payTotal)));
+  payRow.push(res.ranked[0].vendor, '', '');
+  out.push(csvRow(payRow));
+  out.push('');
+  out.push(csvRow(['[품목별 최저가 조합]']));
+  out.push(csvRow(['최저가 조합 합계(부가세 포함)', Math.round(res.mixTotal), '최저 단일 업체(실결제)', res.ranked[0].vendor, Math.round(res.ranked[0].payTotal)]));
+  out.push('');
+  out.push(csvRow(['[이상 탐지 및 참고사항]']));
+  out.push(csvRow(['구분', '제목', '내용']));
+  if (!res.issues.length) out.push(csvRow(['-', '이상 없음', '']));
+  res.issues.forEach(i => out.push(csvRow([i.tag, i.title.replace(/<[^>]+>/g, ''), i.plain])));
+  (res.loadFailures || []).forEach(f => out.push(csvRow(['불러오기 실패', f.name, `${f.reason} — 비교에서 제외`])));
+  out.push('');
+  out.push(csvRow(['※ 로컬 견적 비교기(브라우저 전용)가 생성했습니다. 외부 서버 전송 없음.']));
+  return '\uFEFF' + out.join('\r\n') + '\r\n';
+}
+
+/* ---- XLSX 작성 (store 방식 ZIP + 최소 OOXML) ---- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const dosTime = 0, dosDate = 0x21; // 1980-01-01
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameB.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameB.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameB, 30);
+    chunks.push(lh, data);
+    central.push({ nameB, crc, size: data.length, offset });
+    offset += lh.length + data.length;
+  }
+  const cdChunks = [];
+  let cdSize = 0;
+  for (const c of central) {
+    const ch = new Uint8Array(46 + c.nameB.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, c.crc, true);
+    cv.setUint32(20, c.size, true);
+    cv.setUint32(24, c.size, true);
+    cv.setUint16(28, c.nameB.length, true);
+    cv.setUint32(42, c.offset, true);
+    ch.set(c.nameB, 46);
+    cdChunks.push(ch);
+    cdSize += ch.length;
+  }
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, central.length, true);
+  ev.setUint16(10, central.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob(chunks.concat(cdChunks, [eocd]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+function colLetter(i) {
+  let s = '';
+  i++;
+  while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function xmlEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function sheetXml(rows) {
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetData>';
+  rows.forEach((row, ri) => {
+    x += `<row r="${ri + 1}">`;
+    (row || []).forEach((cell, ci) => {
+      if (cell == null || cell === '') return;
+      const ref = colLetter(ci) + (ri + 1);
+      const obj = (typeof cell === 'object') ? cell : { v: cell };
+      if (obj.v == null || obj.v === '') return;
+      const sAttr = obj.s ? ` s="${obj.s}"` : '';
+      if (typeof obj.v === 'number' && isFinite(obj.v)) {
+        x += `<c r="${ref}"${sAttr}><v>${obj.v}</v></c>`;
+      } else {
+        x += `<c r="${ref}"${sAttr} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(obj.v)}</t></is></c>`;
+      }
+    });
+    x += '</row>';
+  });
+  x += '</sheetData></worksheet>';
+  return x;
+}
+
+const STYLES_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>' +
+  '<fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts>' +
+  '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+  '<borders count="1"><border/></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="3">' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+  '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+  '</cellXfs>' +
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+  '</styleSheet>';
+
+function buildXlsxBlob(sheets) {
+  const enc = new TextEncoder();
+  const files = [];
+  const ct = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '<Default Extension="xml" ContentType="application/xml"/>',
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+  ];
+  sheets.forEach((s, i) => ct.push(`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`));
+  ct.push('</Types>');
+  files.push({ name: '[Content_Types].xml', data: enc.encode(ct.join('')) });
+  files.push({ name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') });
+
+  let wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>';
+  sheets.forEach((s, i) => { wb += `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`; });
+  wb += '</sheets></workbook>';
+  files.push({ name: 'xl/workbook.xml', data: enc.encode(wb) });
+
+  let rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+  sheets.forEach((s, i) => { rels += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`; });
+  rels += `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
+  rels += '</Relationships>';
+  files.push({ name: 'xl/_rels/workbook.xml.rels', data: enc.encode(rels) });
+  files.push({ name: 'xl/styles.xml', data: enc.encode(STYLES_XML) });
+  sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(s.rows)) }));
+  return zipStore(files);
+}
+
+function buildXlsxSheets(res) {
+  const s1 = [];
+  s1.push([{ v: '로컬 견적 비교기 — 견적 비교 요약', s: 1 }]);
+  s1.push(['생성일시', fmtDateTime(new Date())]);
+  s1.push(['비교 기준', '부가세 포함 총액 (부가세 별도 견적 ×1.1 / 포함 견적 ÷1.1 환산)']);
+  s1.push([]);
+  s1.push(['순위', '업체명', '부가세 구분', '공급가액 합계', '부가세 합계', '부가세 포함 총액', '최저가 대비(원)', '견적서 표기 합계', '비고', '배송비(원)', '실결제 예상액(원)', '최소주문금액(원)', '최소주문 미달', '납기'].map(t => ({ v: t, s: 1 })));
+  res.ranked.forEach(q => {
+    s1.push([
+      q.rank, q.vendor, q.vatSummary,
+      { v: Math.round(q.supplyTotal), s: 2 },
+      { v: Math.round(q.vatTotal), s: 2 },
+      { v: Math.round(q.inclTotal), s: 2 },
+      { v: Math.round(q.rank === 1 ? 0 : q.deltaFromLow), s: 2 },
+      q.declaredTotal != null ? { v: Math.round(q.declaredTotal), s: 2 } : '',
+      q.note || '',
+      { v: Math.round(q.shipping), s: 2 },
+      { v: Math.round(q.payTotal), s: 2 },
+      q.minOrder > 0 ? { v: Math.round(q.minOrder), s: 2 } : '',
+      q.minShort ? '미달' : '',
+      q.leadRaw || ''
+    ]);
+  });
+  s1.push([]);
+  s1.push(['품목별 최저가 조합 합계(부가세 포함)', { v: Math.round(res.mixTotal), s: 2 }]);
+  s1.push(['최저 단일 업체', res.ranked[0].vendor, { v: Math.round(res.ranked[0].payTotal), s: 2 }]);
+
+  const s2 = [];
+  const hdr2 = ['품목명', '규격', '수량', '단위'];
+  res.computed.forEach(q => hdr2.push(`${q.vendor} 단가(VAT포함)`, `${q.vendor} 금액(VAT포함)`));
+  hdr2.push('최저가 업체', '최고가 대비 절감액', '비고');
+  s2.push(hdr2.map(t => ({ v: t, s: 1 })));
+  res.itemStats.forEach(st => {
+    const it = st.it;
+    const row = [it.name, Array.from(it.specs).join(' / '), st.qty, Array.from(it.units)[0] || ''];
+    res.computed.forEach((q, qi) => {
+      const c = it.cells[qi];
+      if (!c) row.push('미제출', '');
+      else row.push({ v: Math.round(c.unitIncl), s: 2 }, { v: Math.round(c.incl), s: 2 });
+    });
+    row.push(st.lows.map(qi => res.computed[qi].vendor).join(' / '));
+    row.push({ v: Math.round(st.maxLine - st.minLine), s: 2 });
+    row.push(itemNote(st, res.computed));
+    s2.push(row);
+  });
+  const totalRow = [{ v: '부가세 포함 합계', s: 1 }, '', '', ''];
+  res.computed.forEach(q => totalRow.push('', { v: Math.round(q.inclTotal), s: 2 }));
+  totalRow.push(res.ranked[0].vendor, '', '');
+  s2.push(totalRow);
+  const printRow = [{ v: '견적서 표기 합계', s: 1 }, '', '', ''];
+  res.computed.forEach(q => printRow.push('', q.declaredTotal != null ? { v: Math.round(q.declaredTotal), s: 2 } : ''));
+  printRow.push('', '', '');
+  s2.push(printRow);
+
+  const s3 = [];
+  s3.push(['구분', '제목', '내용'].map(t => ({ v: t, s: 1 })));
+  if (!res.issues.length) s3.push(['-', '이상 없음', '']);
+  res.issues.forEach(i => s3.push([i.tag, i.title.replace(/<[^>]+>/g, ''), i.plain]));
+  (res.loadFailures || []).forEach(f => s3.push(['불러오기 실패', f.name, `${f.reason} — 비교에서 제외`]));
+
+  return [
+    { name: '요약', rows: s1 },
+    { name: '품목별 비교', rows: s2 },
+    { name: '이상 탐지', rows: s3 }
+  ];
+}
+
+function summaryText(res) {
+  const winner = res.ranked[0];
+  const L = [];
+  L.push('■ 견적 비교 요약 (로컬 견적 비교기)');
+  L.push(`작성일시: ${fmtDateTime(new Date())}`);
+  L.push(`비교 견적: 업체 ${res.computed.length}곳 / 품목 ${res.items.length}종`);
+  L.push('비교 기준: 실결제 예상액 (부가세 포함 총액 + 배송비)');
+  L.push('');
+  L.push('1. 업체별 순위 (실결제 예상액 = 부가세 포함 총액 + 배송비)');
+  res.ranked.forEach(q => {
+    const d = q.rank === 1 ? '최저' : `최저가 대비 +${fmt(q.deltaFromLow)}원`;
+    let line = `  ${q.rank}위) ${q.vendor} — ${fmt(q.payTotal)}원 (VAT ${q.vatSummary}, ${d})`;
+    const extras = [];
+    if (q.shipping > 0) extras.push(`부가세 포함 ${fmt(q.inclTotal)}원 + 배송비 ${fmt(q.shipping)}원`);
+    if (q.minOrder > 0) extras.push(q.minShort ? `최소주문 ${fmt(q.minOrder)}원 미달` : `최소주문 ${fmt(q.minOrder)}원 충족`);
+    if (q.leadRaw) extras.push(`납기 ${q.leadRaw}`);
+    if (extras.length) line += `\n      ↳ ${extras.join(' · ')}`;
+    L.push(line);
+  });
+  L.push('');
+  L.push('2. 확인 필요 사항');
+  const check = res.issues.filter(i => i.sev === 'danger' || i.sev === 'warn');
+  const etc = res.issues.filter(i => i.sev === 'insight' || i.sev === 'info');
+  if (!check.length) L.push('  - 이상 없음');
+  check.forEach(i => L.push(`  - [${i.tag}] ${i.plain}`));
+  etc.forEach(i => L.push(`  * [${i.tag}] ${i.plain}`));
+  (res.loadFailures || []).forEach(f => L.push(`  - [불러오기 실패] ${f.name} — ${f.reason} (비교에서 제외)`));
+  L.push('');
+  L.push('3. 참고');
+  const save = winner.payTotal - res.mixTotal;
+  if (save > 0.5) L.push(`  - 품목별 최저가 조합으로 나눠 구매 시 ${fmt(res.mixTotal)}원 (최저 단일 업체 ${winner.vendor} ${fmt(winner.payTotal)}원보다 ${fmt(save)}원 절감 · 배송비·최소주문 미반영)`);
+  else L.push(`  - 품목별 최저가 조합 합계 ${fmt(res.mixTotal)}원 — 한 업체에 몰아주는 편이 실무상 유리`);
+  L.push('');
+  L.push('※ 로컬 견적 비교기에서 자동 생성 — 파일은 외부로 전송되지 않았습니다.');
+  return L.join('\n');
+}
+
+function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+
+function exportCsv() {
+  if (!state.result) return;
+  downloadBlob(`견적비교_${fileStamp(new Date())}.csv`, new Blob([buildCsvString(state.result)], { type: 'text/csv;charset=utf-8' }));
+  showToast('📄 비교표 CSV를 저장했어요');
+}
+function exportXlsx() {
+  if (!state.result) return;
+  const blob = buildXlsxBlob(buildXlsxSheets(state.result));
+  downloadBlob(`견적비교_${fileStamp(new Date())}.xlsx`, blob);
+  showToast('📊 비교표 엑셀(.xlsx)을 저장했어요');
+}
+
+async function copySummary() {
+  if (!state.result) return;
+  const text = summaryText(state.result);
+  const dlg = $('#copy-dialog'), ta = $('#copy-text');
+  ta.value = text;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  if (ok) { showToast('✅ 결재·품의 요약을 클립보드에 복사했어요'); return; }
+  // 클립보드 권한이 없으면 직접 복사할 수 있는 창을 연다
+  try { dlg.showModal(); } catch (e) {}
+  ta.focus();
+  ta.select();
+  showToast('복사 창을 열었어요 — Ctrl+C로 복사해 주세요');
+}
+
+/* ---------------------------------------------------------------------
+  8. 파일 불러오기
+   --------------------------------------------------------------------- */
+async function parseOneFile(name, bytes) {
+  const lower = name.toLowerCase();
+  const isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+  if (lower.endsWith('.xlsx') || isZip) {
+    const rows = await readXlsx(bytes);
+    return parseQuoteRows(name, rows);
+  }
+  if (lower.endsWith('.xls')) throw new Error('구형 엑셀(.xls)은 아직 지원하지 않아요. 엑셀에서 .xlsx 또는 CSV로 저장해 주세요.');
+  if (lower.endsWith('.pdf')) throw new Error('PDF는 아직 지원하지 않아요. 엑셀에서 .xlsx 또는 CSV로 저장해 주세요.');
+  if (/\.(hwp|hwpx|doc|docx|jpg|jpeg|png|zip)$/i.test(lower)) throw new Error('이 형식은 지원하지 않아요. CSV·TSV·TXT·XLSX 파일을 넣어 주세요.');
+  const text = decodeBytes(bytes);
+  const delim = lower.endsWith('.tsv') ? '\t' : detectDelimiter(text);
+  const rows = parseCSV(text, delim);
+  return parseQuoteRows(name, rows);
+}
+
+async function ingestItems(items, okMsg) {
+  const added = [];
+  const failed = [];
+  for (const it of items) {
+    try {
+      const quote = await parseOneFile(it.name, it.bytes);
+      if (state.quotes.some(q => q.vendor === quote.vendor)) {
+        let n = 2;
+        while (state.quotes.some(q => q.vendor === `${quote.vendor} (${n})`)) n++;
+        quote.vendor = `${quote.vendor} (${n})`;
+      }
+      added.push(quote);
+    } catch (err) {
+      const reason = String((err && err.message) || err || '알 수 없는 오류');
+      failed.push({ name: it.name, reason });
+      try { console.warn('[quote-compare]', it.name, err); } catch (e) {}
+    }
+  }
+  if (failed.length) state.failed = state.failed.concat(failed);
+  if (added.length) {
+    state.quotes.push.apply(state.quotes, added);
+    render();
+    if (failed.length) showToast(`⚠️ ${added.length}장 불러옴 · ${failed.length}장 실패 — 위 빨간 안내를 확인하세요`, 'error');
+    else showToast(okMsg || `✅ 견적서 ${added.length}장을 불러왔어요 — 비교표를 만들었습니다`);
+  } else if (failed.length) {
+    render();
+    if (failed.length === 1) showToast(`⚠️ ${failed[0].name} — ${failed[0].reason}`, 'error');
+    else showToast(`⚠️ 파일 ${failed.length}장을 읽지 못했어요 — 위 빨간 안내를 확인하세요`, 'error');
+  }
+}
+
+async function ingestFileList(files) {
+  const items = [];
+  for (const f of files) {
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      items.push({ name: f.name, bytes: buf });
+    } catch (e) {
+      showToast(`⚠️ ${f.name} 파일을 읽지 못했어요`, 'error');
+    }
+  }
+  await ingestItems(items);
+}
+
+async function loadDemo() {
+  state.quotes = [];
+  state.failed = [];
+  const enc = new TextEncoder();
+  const items = DEMO_SAMPLES.map(s => ({ name: s.file, bytes: enc.encode(s.text) }));
+  await ingestItems(items, '✅ 가상 견적서 3장으로 비교표를 만들었어요');
+}
+
+function templateCsv() {
+  const lines = [
+    '구분,"견적서 (로컬 견적 비교기 입력 양식)"',
+    '업체명,"(주)회사명"',
+    '견적일자,"2026-12-19"',
+    '부가세구분,"별도"',
+    '비고,""',
+    '',
+    '품목명,규격,수량,단위,단가,부가세,표기금액',
+    '예시 품목 A,규격,10,개,"10,000",별도,"100,000"',
+    '예시 품목 B,규격,5,개,"20,000",별도,"100,000"',
+    '합계,,,,,,"200,000"'
+  ];
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+/* 입력칸(배송비·최소주문·납기) 변경 시 — 포커스는 그대로 두고 숫자·순위만 갱신 */
+function softRecalc() {
+  if (!state.quotes.length) return;
+  const res = buildResult(state.quotes);
+  res.loadFailures = state.failed.slice();
+  state.result = res;
+  const sum = $('#summary');
+  const a = document.activeElement;
+  const focusInfo = (a && a.matches && a.matches('#summary input[data-field]'))
+    ? { qid: a.dataset.qid, field: a.dataset.field, pos: a.selectionStart } : null;
+  res.ranked.forEach(q => {
+    const el = sum.querySelector(`.vcard[data-qid="${q.id}"]`);
+    if (el) updateCardEl(el, q);
+  });
+  const desired = res.ranked.map(q => q.id).join('|');
+  const current = Array.from(sum.children).map(el => el.dataset.qid).join('|');
+  if (desired !== current) {
+    res.ranked.forEach(q => {
+      const el = sum.querySelector(`.vcard[data-qid="${q.id}"]`);
+      if (el) sum.appendChild(el);
+    });
+    if (focusInfo) {
+      const inp = sum.querySelector(`input[data-qid="${focusInfo.qid}"][data-field="${focusInfo.field}"]`);
+      if (inp) { inp.focus(); try { inp.setSelectionRange(focusInfo.pos, focusInfo.pos); } catch (e) { /* number 등 */ } }
+    }
+  }
+  $('#table-wrap').innerHTML = compareTableHTML(res);
+  renderAlerts(res);
+  renderMixNote(res);
+  updateScrollHint();
+}
+
+/* ---------------------------------------------------------------------
+  9. 이벤트 연결
+   --------------------------------------------------------------------- */
+function hasFiles(e) {
+  return !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0);
+}
+
+function init() {
+  $('#file-input').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length) await ingestFileList(files);
+  });
+  $('#dropzone').addEventListener('click', () => $('#file-input').click());
+  $('#dropzone').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file-input').click(); }
+  });
+
+  $$('.js-demo').forEach(b => b.addEventListener('click', loadDemo));
+
+  $('#btn-clear').addEventListener('click', () => {
+    state.quotes = [];
+    state.failed = [];
+    render();
+    showToast('견적서를 모두 비웠어요');
+  });
+
+  $$('[data-sample]').forEach(btn => btn.addEventListener('click', () => {
+    const s = DEMO_SAMPLES[Number(btn.dataset.sample)];
+    if (!s) return;
+    downloadBlob(s.file, new Blob([s.text], { type: 'text/csv;charset=utf-8' }));
+    showToast(`📄 ${s.file} 샘플을 저장했어요`);
+  }));
+  $('#btn-template').addEventListener('click', () => {
+    downloadBlob('견적서_양식_템플릿.csv', new Blob([templateCsv()], { type: 'text/csv;charset=utf-8' }));
+    showToast('📄 빈 양식 CSV를 저장했어요');
+  });
+
+  $('#btn-xlsx').addEventListener('click', exportXlsx);
+  $('#btn-csv').addEventListener('click', exportCsv);
+  $('#btn-copy').addEventListener('click', copySummary);
+
+  // 업체 카드의 배송비·최소주문·납기 입력 → 즉시 재계산
+  $('#summary').addEventListener('input', e => {
+    const inp = e.target.closest ? e.target.closest('input[data-field]') : null;
+    if (!inp) return;
+    const q = state.quotes.find(x => x.id === inp.dataset.qid);
+    if (!q) return;
+    q[inp.dataset.field] = inp.value;
+    softRecalc();
+  });
+
+  // 경고 상세 보기 / 접기
+  $('#btn-alert-toggle').addEventListener('click', () => {
+    alertsOpen = !alertsOpen;
+    $('#alerts').classList.toggle('hidden', !alertsOpen);
+    const btn = $('#btn-alert-toggle');
+    btn.setAttribute('aria-expanded', alertsOpen ? 'true' : 'false');
+    btn.textContent = alertsOpen ? '접기 ▴' : '상세 보기 ▾';
+  });
+
+  $('#table-wrap').addEventListener('scroll', updateScrollHint, { passive: true });
+  window.addEventListener('resize', updateScrollHint);
+
+  $('#cd-close').addEventListener('click', () => $('#copy-dialog').close());
+  $('#cd-select').addEventListener('click', () => { const ta = $('#copy-text'); ta.focus(); ta.select(); });
+  $('#cd-copy').addEventListener('click', async () => {
+    const ta = $('#copy-text');
+    ta.focus(); ta.select();
+    let ok = false;
+    try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { ok = false; }
+    if (!ok) { try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+    showToast(ok ? '✅ 클립보드에 복사했어요' : '⚠️ 복사가 안 됐어요 — 텍스트를 길게 눌러 직접 복사해 주세요', ok ? undefined : 'error');
+    if (ok) $('#copy-dialog').close();
+  });
+
+  // 페이지 어디에나 드래그&드롭
+  let dragDepth = 0;
+  const overlay = $('#drag-overlay');
+  window.addEventListener('dragenter', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    overlay.classList.add('show');
+    $('#dropzone').classList.add('drag');
+  });
+  window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('dragleave', e => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) { overlay.classList.remove('show'); $('#dropzone').classList.remove('drag'); }
+  });
+  window.addEventListener('drop', async e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    overlay.classList.remove('show');
+    $('#dropzone').classList.remove('drag');
+    const files = Array.from(e.dataTransfer.files || []);
+    if (files.length) await ingestFileList(files);
+  });
+
+  render();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+</script>
+</body>
+</html>
