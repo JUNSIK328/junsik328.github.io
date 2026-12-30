@@ -323,6 +323,21 @@ dialog.upsell-dialog::backdrop{background:rgba(15,23,42,.5)}
 .ud-foot{padding:12px 18px 16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);background:#fbfcfe}
 @media (max-width:640px){ .ud-compare{grid-template-columns:1fr} }
 
+/* ── 오피스노트 Pro (구독형) 사전예약 배너 ── */
+.pro-waitlist{margin-top:16px;background:linear-gradient(135deg,#0f1720 0%,#16212d 58%,#123c3a);color:#fff;border:1px solid #1e3a3a;border-radius:18px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;position:relative;overflow:hidden}
+.pro-waitlist .pw-main{flex:1 1 460px;min-width:0}
+.pro-waitlist .pw-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.pro-waitlist .pw-badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:#99f6e4;background:rgba(45,212,191,.14);border:1px solid rgba(45,212,191,.45);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pro-waitlist .pw-sub{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pro-waitlist .pw-title{font-size:17px;font-weight:800;letter-spacing:-.025em;line-height:1.35}
+.pro-waitlist .pw-desc{font-size:12.5px;color:#cbd5e1;line-height:1.65;margin-top:6px}
+.pro-waitlist .pw-note{font-size:11px;color:#94a3b8;line-height:1.55;margin-top:8px}
+.pro-waitlist .pw-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pro-waitlist .pw-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:#06241f;font-weight:800;font-size:13.5px;padding:11px 16px;border-radius:12px;text-decoration:none;white-space:nowrap;box-shadow:0 8px 20px rgba(45,212,191,.22)}
+.pro-waitlist .pw-btn:hover{background:#5eead4}
+.pro-waitlist .pw-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pro-waitlist .pw-meta{font-size:10.5px;color:#94a3b8;font-weight:600;white-space:nowrap}
+
 @media (max-width:1080px){
   .slots{grid-template-columns:1fr}
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -333,6 +348,10 @@ dialog.upsell-dialog::backdrop{background:rgba(15,23,42,.5)}
   .wrap{padding:0 13px 48px}
   .hero h1{font-size:21px}
   .kpi-grid{grid-template-columns:1fr}
+  .pro-waitlist{padding:16px 15px;border-radius:16px}
+  .pro-waitlist .pw-title{font-size:15.5px}
+  .pro-waitlist .pw-side{flex:1 1 auto;align-items:stretch}
+  .pro-waitlist .pw-meta{white-space:normal;text-align:center}
 }
 </style>
 </head>
@@ -407,6 +426,23 @@ dialog.upsell-dialog::backdrop{background:rgba(15,23,42,.5)}
       <div class="step"><b>③ 3중 대조 실행</b>1원 검산 · 우선순위 확인 · CSV·인쇄 내보내기</div>
     </div>
     <p class="hero-foot">가상 거래처 6곳 · 실제 회사·거래처·계좌 실명 0건 · PDF/이미지 미지원 · 오프라인 동작 · 무료 Lite는 파일당 앞 20행까지 대조</p>
+  </section>
+
+  <!-- 오피스노트 Pro (구독형) 사전예약 · 수요검증 배너 -->
+  <section class="pro-waitlist" id="pro-waitlist" aria-labelledby="pw-title">
+    <div class="pw-main">
+      <div class="pw-tags">
+        <span class="pw-badge">오피스노트 Pro (출시 준비 중)</span>
+        <span class="pw-sub">무제한 행 + 거래처 규칙 자동 저장</span>
+      </div>
+      <h2 class="pw-title" id="pw-title">매달 반복되는 3중 대조, 월 구독형 웹 버전으로 만들까요?</h2>
+      <p class="pw-desc">매달 20행 넘게 돌리시거나 견적 비교·입찰 알림까지 한 번에 쓰실 분을 위해 구독형 웹 버전(월 19,000~29,000원 예상) 수요를 확인하고 있습니다. 사전예약자분께는 출시 알림과 초기 할인 혜택을 먼저 보내 드립니다.</p>
+      <p class="pw-note">이 버튼은 외부 Google 설문 새 창만 열며, 현재 화면의 엑셀 파일은 어디로도 전송되지 않습니다.</p>
+    </div>
+    <div class="pw-side">
+      <a class="pw-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfuONOX3pwVSgyk53_JZqmzfqaqHkkzjuYlMBZu3eUuZMDHgA/viewform" target="_blank" rel="noopener noreferrer" data-pro-waitlist-url="https://docs.google.com/forms/d/e/1FAIpQLSfuONOX3pwVSgyk53_JZqmzfqaqHkkzjuYlMBZu3eUuZMDHgA/viewform">출시 알림·사전예약 (30초) →</a>
+      <span class="pw-meta">Google 설문 · 4문항 · 로그인 불필요</span>
+    </div>
   </section>
 
   <!-- slots -->
