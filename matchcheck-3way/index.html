@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none';">
+<title>3-Way Match Checker — PO vs Receipt vs Invoice, 100% in your browser</title>
+<meta name="description" content="Free 3-way match exception checker. Compare purchase orders, receiving (GRN) and vendor invoice CSVs in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Cpath d='M8 16.5l5 5 11-11' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0; --line-2:#cbd5e1;
+    --bg:#f8fafc; --card:#ffffff;
+    --emerald:#047857; --emerald-2:#10b981; --emerald-bg:#ecfdf5; --emerald-line:#a7f3d0;
+    --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fde68a;
+    --red:#b91c1c; --red-bg:#fef2f2; --red-line:#fecaca;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Liberation Sans", Arial, Helvetica, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  a{color:var(--emerald)}
+  code,.mono{font-family:var(--mono);font-size:.92em}
+  .ico{display:inline-block;vertical-align:-2px;flex:none}
+  .strong{font-weight:700}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- header ---------- */
+  .site-head{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .site-head .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;color:var(--ink);text-decoration:none;font-size:17px;white-space:nowrap}
+  .brand-mark{width:28px;height:28px;border-radius:8px;background:var(--emerald);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+  .nav{display:flex;gap:22px;font-size:14px}
+  .nav a{color:var(--ink-2);text-decoration:none;font-weight:550}
+  .nav a:hover{color:var(--emerald)}
+  .head-right{display:flex;align-items:center;gap:12px}
+  .privacy-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--emerald);background:var(--emerald-bg);border:1px solid var(--emerald-line);padding:5px 10px;border-radius:999px;white-space:nowrap}
+  @media (max-width:860px){.nav{display:none}}
+  @media (max-width:560px){.privacy-pill .long{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 40px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--emerald);margin-bottom:14px}
+  h1{font-size:clamp(2.05rem,4.5vw,3.3rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+  .lead{font-size:clamp(1.02rem,1.5vw,1.17rem);color:var(--ink-2);max-width:740px;margin:0 0 26px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{appearance:none;-webkit-appearance:none;border:1px solid transparent;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:650;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;transition:background .15s,border-color .15s,box-shadow .15s}
+  .btn.primary{background:var(--emerald);color:#fff;box-shadow:0 1px 2px rgba(4,120,87,.35)}
+  .btn.primary:hover{background:#036a4d}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+  .btn.ghost:hover{border-color:#94a3b8}
+  .btn.small{padding:8px 12px;font-size:13.5px;border-radius:8px}
+  .btn:focus-visible,.linkbtn:focus-visible,summary:focus-visible,.dropzone:focus-within{outline:2px solid var(--emerald-2);outline-offset:2px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .trust-row{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:26px;font-size:13.5px;color:var(--ink-2)}
+  .trust-row span{display:inline-flex;align-items:center;gap:7px}
+  .tick{color:var(--emerald);font-weight:800}
+
+  /* ---------- privacy strip ---------- */
+  .privacy-strip{background:#064e3b;color:#ecfdf5}
+  .privacy-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding-top:13px;padding-bottom:13px;font-size:14px}
+  .privacy-strip strong{font-weight:750}
+  .privacy-strip .csp{font-size:11.5px;opacity:.78;font-family:var(--mono)}
+
+  /* ---------- sections ---------- */
+  .section{padding:58px 0}
+  .section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .section-head{margin-bottom:24px;max-width:780px}
+  .section-head h2{font-size:clamp(1.5rem,2.6vw,2rem);letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+  .section-head p{margin:0;color:var(--ink-2)}
+
+  /* ---------- upload cards ---------- */
+  .upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:900px){.upload-grid{grid-template-columns:1fr}}
+  .upload-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,background .15s}
+  .upload-card.drag{border-color:var(--emerald);background:var(--emerald-bg)}
+  .upload-card.ok{border-color:#6ee7b7}
+  .upload-card.err{border-color:#fca5a5}
+  .uc-top{display:flex;align-items:center;gap:10px}
+  .uc-step{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:750;display:grid;place-items:center;flex:none}
+  .uc-top h3{font-size:16px;margin:0;font-weight:750;flex:1}
+  .uc-badge{font-size:11px;font-weight:750;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .uc-desc{font-size:13px;color:var(--muted);margin:0;min-height:38px}
+  .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;border:1.5px dashed var(--line-2);border-radius:10px;padding:16px 12px;cursor:pointer;background:#f8fafc;transition:border-color .15s,background .15s;min-height:84px}
+  .dropzone:hover{border-color:#94a3b8;background:#f1f5f9}
+  .dz-icon{font-size:16px;font-weight:800;color:var(--emerald);line-height:1}
+  .dz-main{font-size:13.5px;font-weight:650;color:var(--ink-2)}
+  .dz-state{font-size:12.5px;color:var(--muted);word-break:break-word;line-height:1.35}
+  .upload-card.ok .dz-state{color:var(--emerald);font-weight:650}
+  .upload-card.err .dz-state{color:var(--red);font-weight:650}
+  .uc-foot{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+  .linkbtn{background:none;border:0;padding:0;color:var(--emerald);font:inherit;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left}
+  details.cols summary{cursor:pointer;color:var(--muted);font-weight:550;font-size:12.5px}
+  details.cols code{display:block;margin-top:5px;font-size:11.5px;color:var(--ink-2);background:#f1f5f9;padding:6px 8px;border-radius:6px;word-break:break-word}
+  details.cols .note{margin:5px 0 0;font-size:11.5px;color:var(--muted)}
+
+  /* ---------- tolerance bar ---------- */
+  .tolbar{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px}
+  .tol-field{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink-2);font-weight:650}
+  .tol-input{display:flex;align-items:center;gap:3px;background:#f8fafc;border:1px solid var(--line-2);border-radius:8px;padding:0 8px}
+  .tol-input input{width:64px;border:0;background:transparent;padding:8px 2px;font:inherit;font-weight:750;color:var(--ink);text-align:right}
+  .tol-input input:focus{outline:none}
+  .tol-input:focus-within{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  .tol-input span{font-size:13px;color:var(--muted);font-weight:650}
+  .tol-note{font-size:12.5px;color:var(--muted);margin:0;flex:1 1 260px}
+  .run-status{margin:14px 2px 0;font-size:13.5px;color:var(--ink-2);min-height:20px}
+  .run-status.err{color:var(--red);font-weight:600}
+
+  /* ---------- results ---------- */
+  #results{margin-top:18px;scroll-margin-top:76px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .kpi-label{font-size:11.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .kpi-num{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.12;font-variant-numeric:tabular-nums}
+  .kpi-sub{font-size:12.5px;color:var(--muted)}
+  .kpi.pass .kpi-num{color:var(--emerald)}
+  .kpi.ex .kpi-num{color:var(--amber)}
+  .kpi.risk .kpi-num{color:var(--red)}
+  .result-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px}
+  .result-head h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .count-pill{display:inline-block;font-size:12px;font-weight:800;background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line);border-radius:999px;padding:2px 9px}
+  .table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table.ex{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.ex thead th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:750;padding:11px 14px;background:#f8fafc;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.ex td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.ex tr:last-child td{border-bottom:0}
+  td.c-status{width:88px}
+  td.c-inv{width:150px}
+  td.c-vendor{width:132px}
+  td.c-po{width:150px}
+  td.c-risk{width:104px;text-align:right;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums}
+  .meta{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-weight:400}
+  .pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.08em}
+  .pill.hold{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)}
+  .pill.verify{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+  .pill.pass{background:var(--emerald-bg);color:var(--emerald);border:1px solid var(--emerald-line)}
+  .ex-title{font-weight:750;font-size:13.5px;margin:0 0 2px;color:var(--ink)}
+  .ex-detail{color:var(--ink-2);font-size:12.8px;margin:0 0 4px}
+  .ex-action{color:var(--muted);font-size:12px;margin:0}
+  .ex-action b{color:var(--ink-2);font-weight:650}
+  .empty-ok{background:var(--emerald-bg);border:1px solid var(--emerald-line);color:var(--emerald);border-radius:12px;padding:16px 18px;font-weight:650;font-size:14px}
+  details.passed{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  details.passed summary{cursor:pointer;padding:13px 16px;font-weight:750;font-size:14px}
+  .passed-inner{overflow-x:auto}
+  table.pass{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  table.pass th,table.pass td{text-align:left;padding:9px 16px;border-top:1px solid var(--line)}
+  table.pass th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:750}
+  table.pass td.num,table.pass th.num{text-align:right}
+  .foot-note{font-size:12px;color:var(--muted);margin:10px 2px 0}
+
+  /* exception table -> cards on small screens */
+  @media (max-width:900px){
+    .table-wrap{border:0;border-radius:0;background:transparent;overflow:visible}
+    table.ex thead{display:none}
+    table.ex,table.ex tbody,table.ex tr,table.ex td{display:block;width:100%}
+    table.ex tr{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;padding:12px 14px}
+    table.ex td{border:0;padding:3px 0;width:auto !important;display:flex;gap:10px;text-align:left}
+    table.ex td::before{content:attr(data-label);flex:0 0 84px;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:750;padding-top:3px}
+    table.ex td > *{min-width:0}
+    table.ex td.c-risk{justify-content:flex-start}
+    table.ex td .cell{flex:1}
+    .ex-detail,.ex-action{flex:1}
+  }
+
+  /* ---------- steps / why ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .steps.four{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:860px){.steps,.steps.four{grid-template-columns:1fr}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+  .step .n{font-size:11.5px;font-weight:800;color:var(--emerald);letter-spacing:.09em;text-transform:uppercase}
+  .step h3{margin:6px 0 6px;font-size:16px;letter-spacing:-.01em}
+  .step p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .step code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px}
+
+  /* ---------- pricing ---------- */
+  .preview-banner{display:flex;gap:10px;align-items:flex-start;background:var(--amber-bg);border:1px solid var(--amber-line);color:#78350f;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:22px}
+  .preview-banner strong{font-weight:750}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  @media (max-width:900px){.plans{grid-template-columns:1fr}}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px 20px;display:flex;flex-direction:column;gap:10px;position:relative}
+  .plan.featured{border:2px solid var(--emerald);box-shadow:0 12px 32px -20px rgba(4,120,87,.5)}
+  .plan-tag{position:absolute;top:-11px;left:18px;background:var(--emerald);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .plan h3{margin:0;font-size:17px;font-weight:750}
+  .plan .price{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+  .plan .price span{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .plan .for{margin:0;font-size:13px;color:var(--muted);min-height:20px}
+  .plan ul{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--ink-2)}
+  .plan li{padding-left:20px;position:relative}
+  .plan li::before{content:"✓";position:absolute;left:0;top:0;color:var(--emerald);font-weight:800}
+  .plans-foot{font-size:12.5px;color:var(--muted);margin:14px 2px 0}
+
+  .waitlist{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;display:grid;gap:12px}
+  .waitlist h3{margin:0;font-size:19px;letter-spacing:-.01em}
+  .waitlist p{margin:0;color:var(--ink-2);font-size:14px;max-width:760px}
+  .waitlist .cta-row{margin-top:2px}
+  .wl-notice{font-size:12.5px;color:var(--muted);margin:0}
+
+  /* ---------- faq / footer ---------- */
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:10px}
+  .faq summary{cursor:pointer;padding:13px 0;font-weight:750;font-size:14.5px}
+  .faq p{margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+  .site-foot{border-top:1px solid var(--line);padding:26px 0 44px;font-size:12.5px;color:var(--muted)}
+  .site-foot .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+  .noscript{background:var(--red-bg);border:1px solid var(--red-line);color:var(--red);padding:12px 16px;border-radius:10px;margin:16px 0;font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✓</span> 3-Way Check</a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#checker">Checker</a>
+      <a href="#how">How it works</a>
+      <a href="#why">Why Excel misses it</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="head-right">
+      <span class="privacy-pill"><svg class="ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>100% local<span class="long"> — files never leave your computer</span></span></span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free tool · No sign-up · No upload</span>
+      <h1>Catch invoice exceptions<br>before you pay.</h1>
+      <p class="lead">Drop in your purchase orders, receiving log and vendor invoices (CSV). This page matches them line by line inside your browser and flags revised duplicates, over-billed quantities, price and freight variances — with the exact dollars at risk. Your files never leave your computer.</p>
+      <div class="cta-row">
+        <button type="button" class="btn primary" id="btnSampleHero">Load Sample (7 Real Exceptions) →</button>
+        <a class="btn ghost" href="#checker">Use your own CSVs</a>
+      </div>
+      <div class="trust-row">
+        <span><b class="tick">✓</b> 100% local in your browser — files never leave your computer</span>
+        <span><b class="tick">✓</b> No account, no tracking, works offline</span>
+        <span><b class="tick">✓</b> Exact text matching — 18-digit IDs stay intact</span>
+      </div>
+      <noscript><div class="noscript">This checker runs entirely in your browser with JavaScript. Please enable JavaScript to use it — no data is ever sent anywhere.</div></noscript>
+    </div>
+  </section>
+
+  <!-- PRIVACY STRIP -->
+  <div class="privacy-strip" role="note">
+    <div class="wrap">
+      <span><svg class="ico" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <strong>100% local in your browser — files never leave your computer.</strong></span>
+      <span class="csp">Network access is switched off on this page: Content-Security-Policy connect-src 'none'</span>
+    </div>
+  </div>
+
+  <!-- CHECKER -->
+  <section class="section" id="checker">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Run a 3-way match</h2>
+        <p>Three CSVs in, one exception list out. Everything is computed in this tab — nothing is uploaded, stored on a server, or logged.</p>
+      </div>
+
+      <div class="upload-grid" id="uploadGrid">
+        <div class="upload-card" id="card-po" data-slot="po">
+          <div class="uc-top"><span class="uc-step">1</span><h3>Purchase orders</h3><span class="uc-badge">PO CSV</span></div>
+          <p class="uc-desc">One row per PO line: PO number, vendor, SKU, quantity ordered, unit price, freight allowance.</p>
+          <label class="dropzone" for="file-po" id="dz-po">
+            <span class="dz-icon" aria-hidden="true">↑</span>
+            <span class="dz-main">Drop PO CSV here or <u>browse</u></span>
+            <span class="dz-state" id="state-po">No file loaded</span>
+          </label>
+          <input class="sr-only" type="file" id="file-po" accept=".csv,text/csv" data-slot="po">
+          <div class="uc-foot">
+            <button type="button" class="linkbtn" data-template="po">Download PO template (CSV)</button>
+            <details class="cols"><summary>Columns</summary><code>po_number, vendor, po_date, line, sku, description, qty_ordered, unit_price, freight_allowance</code><p class="note">Freight allowance is per PO: enter it once (first line of the PO) and leave it blank on other lines.</p></details>
+          </div>
+        </div>
+
+        <div class="upload-card" id="card-grn" data-slot="grn">
+          <div class="uc-top"><span class="uc-step">2</span><h3>Receipts / GRN</h3><span class="uc-badge">Receiving CSV</span></div>
+          <p class="uc-desc">What actually arrived: one row per receipt line, tied to the PO number and line (or SKU).</p>
+          <label class="dropzone" for="file-grn" id="dz-grn">
+            <span class="dz-icon" aria-hidden="true">↑</span>
+            <span class="dz-main">Drop Receipts CSV here or <u>browse</u></span>
+            <span class="dz-state" id="state-grn">No file loaded</span>
+          </label>
+          <input class="sr-only" type="file" id="file-grn" accept=".csv,text/csv" data-slot="grn">
+          <div class="uc-foot">
+            <button type="button" class="linkbtn" data-template="grn">Download Receipts template (CSV)</button>
+            <details class="cols"><summary>Columns</summary><code>grn_number, po_number, vendor, received_date, line, sku, qty_received</code></details>
+          </div>
+        </div>
+
+        <div class="upload-card" id="card-inv" data-slot="inv">
+          <div class="uc-top"><span class="uc-step">3</span><h3>Vendor invoices</h3><span class="uc-badge">Invoice CSV</span></div>
+          <p class="uc-desc">One row per invoice line: invoice number, vendor, date, PO reference, quantity billed, unit price, freight, tax.</p>
+          <label class="dropzone" for="file-inv" id="dz-inv">
+            <span class="dz-icon" aria-hidden="true">↑</span>
+            <span class="dz-main">Drop Invoice CSV here or <u>browse</u></span>
+            <span class="dz-state" id="state-inv">No file loaded</span>
+          </label>
+          <input class="sr-only" type="file" id="file-inv" accept=".csv,text/csv" data-slot="inv">
+          <div class="uc-foot">
+            <button type="button" class="linkbtn" data-template="inv">Download Invoice template (CSV)</button>
+            <details class="cols"><summary>Columns</summary><code>invoice_number, vendor, invoice_date, po_number, line, sku, description, qty_billed, unit_price, freight, tax</code><p class="note">Freight and tax are invoice-level: enter them once (on the first line of the invoice) and leave them blank on the other lines. One PO per invoice.</p></details>
+          </div>
+        </div>
+      </div>
+
+      <div class="tolbar" aria-label="Tolerance settings">
+        <div class="tol-field">
+          <label for="tolPct">Price / freight tolerance</label>
+          <div class="tol-input"><input id="tolPct" type="number" min="0" max="100" step="0.1" value="2.0" inputmode="decimal" aria-label="Price and freight tolerance percent"><span>%</span></div>
+        </div>
+        <div class="tol-field">
+          <label for="tolUsd">Small-dollar tolerance</label>
+          <div class="tol-input"><span>$</span><input id="tolUsd" type="number" min="0" step="0.5" value="5.00" inputmode="decimal" aria-label="Small dollar tolerance"></div>
+        </div>
+        <p class="tol-note">A price or freight variance passes if it is inside <em>either</em> the % or the $ limit. Quantities are checked exactly against the receipt (GRN).</p>
+      </div>
+
+      <p class="run-status" id="runStatus" role="status" aria-live="polite">Load all three CSVs — or press “Load Sample (7 Real Exceptions)” — to run the match.</p>
+
+      <!-- RESULTS -->
+      <div id="results" hidden>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Invoices checked</div><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-sub" id="kpiTotalSub"></div></div>
+          <div class="kpi pass"><div class="kpi-label">Passed cleanly</div><div class="kpi-num" id="kpiPassed">0</div><div class="kpi-sub" id="kpiPassedSub"></div></div>
+          <div class="kpi ex"><div class="kpi-label">Exceptions</div><div class="kpi-num" id="kpiEx">0</div><div class="kpi-sub" id="kpiExSub"></div></div>
+          <div class="kpi risk"><div class="kpi-label">$ at risk</div><div class="kpi-num" id="kpiRisk">$0.00</div><div class="kpi-sub" id="kpiRiskSub"></div></div>
+        </div>
+
+        <div class="result-head">
+          <h3>Exceptions to review <span class="count-pill" id="exCountPill">0</span></h3>
+          <button type="button" class="btn primary small" id="btnExport"><svg class="ico" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg> Export Exception Report (CSV)</button>
+        </div>
+        <div class="table-wrap" id="exTableWrap">
+          <table class="ex" id="exTable">
+            <thead>
+              <tr><th>Status</th><th>Invoice</th><th>Vendor</th><th>PO</th><th>Exception &amp; detail</th><th class="num">At risk</th></tr>
+            </thead>
+            <tbody id="exBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-ok" id="exEmpty" hidden></div>
+        <p class="foot-note" id="exportNote">CSV is UTF-8. Open it in Google Sheets or import it as text — Excel rounds 16+ digit IDs if you double-click the file.</p>
+
+        <details class="passed" id="passedBox">
+          <summary>Passed cleanly — <span id="passedCount">0</span> invoices matched PO, receipt and invoice within tolerance</summary>
+          <div class="passed-inner">
+            <table class="pass" id="passTable">
+              <thead><tr><th>Invoice</th><th>Vendor</th><th>PO</th><th class="num">Invoice total</th><th>Result</th></tr></thead>
+              <tbody id="passBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section alt" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How the 3-way match works</h2>
+        <p>Deterministic, line-level, and local. No AI guessing on arithmetic — every number is compared by code.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">Step 1</div>
+          <h3>Export your three CSVs</h3>
+          <p>PO register, receiving log (GRN) and vendor invoices from your accounting system or ERP. Use the templates above — column names are detected automatically.</p>
+        </div>
+        <div class="step">
+          <div class="n">Step 2</div>
+          <h3>Match in this browser tab</h3>
+          <p>Each invoice line is tied to its PO line and receipt by exact text key, then checked for unit price, quantity received, freight allowance, duplicate re-issues and reference collisions.</p>
+        </div>
+        <div class="step">
+          <div class="n">Step 3</div>
+          <h3>Get the exception list</h3>
+          <p>Hold / verify flags with the dollars at risk and a next step for each one. Export the exception report as CSV for the client or approver — the file is built on your machine.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY EXCEL MISSES -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Why Excel and QuickBooks duplicate warnings miss these</h2>
+        <p>The three failures that show up most often when a spreadsheet or a bill-pay tool does the matching.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">Failure 1</div>
+          <h3>Revised duplicates</h3>
+          <p>A vendor re-issues <code>INV-90315</code> as <code>INV-90315-R1</code> with the same PO and the same total. QuickBooks and Xero duplicate warnings compare the exact bill number — so the second copy passes straight through.</p>
+        </div>
+        <div class="step">
+          <div class="n">Failure 2</div>
+          <h3>15-digit ID rounding</h3>
+          <p>Excel stores numbers with 15 significant digits. Two 18-digit PO numbers like <code>450001234567890001</code> and <code>…002</code> become the same number in a lookup or a SUMIFS — the wrong PO gets paid. This checker compares every reference as exact text.</p>
+        </div>
+        <div class="step">
+          <div class="n">Failure 3</div>
+          <h3>Tolerance creep on single lines</h3>
+          <p>A 6.4% price bump on one line looks small — × 25 units it is $68.50. Spreadsheets check invoice totals, not line-level unit price and freight against the PO allowance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section alt" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Planned pricing</h2>
+        <p>The checker on this page is free and stays free. Paid plans will add the Chrome extension (invoice capture from Gmail and vendor portals) and Google Sheets automation.</p>
+      </div>
+
+      <div class="preview-banner" role="note">
+        <svg class="ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
+        <div><strong>Billing is not live yet.</strong> No plan can be purchased today and no card is collected. Prices below are the planned tiers from the 14-day test; the waitlist (a Google Form) reserves a founding beta seat at $49/month (Growth features, regular $99).</div>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <h3>Solo</h3>
+          <div class="price">$39<span>/mo</span></div>
+          <p class="for">One bookkeeper or a 1-person AP desk</p>
+          <ul>
+            <li>1 user</li>
+            <li>Up to 150 PO lines per month</li>
+            <li>All exception checks + CSV report</li>
+            <li>Browser-only matching — nothing uploads</li>
+          </ul>
+        </div>
+        <div class="plan featured">
+          <span class="plan-tag">Most teams</span>
+          <h3>Growth</h3>
+          <div class="price">$99<span>/mo</span></div>
+          <p class="for">A small AP team that reviews together</p>
+          <ul>
+            <li>3 seats</li>
+            <li>Up to 600 PO lines per month</li>
+            <li>Shared exception log + approval notes</li>
+            <li>Chrome extension invoice capture (at launch)</li>
+            <li>Google Sheets automation (at launch)</li>
+          </ul>
+        </div>
+        <div class="plan">
+          <span class="plan-tag">For bookkeepers</span>
+          <h3>Firm</h3>
+          <div class="price">$199<span>/mo</span></div>
+          <p class="for">Independent bookkeeping &amp; fractional CFO practices</p>
+          <ul>
+            <li>Up to 10 client files</li>
+            <li>Multi-client dashboard + client folders</li>
+            <li>White-label exception reports</li>
+            <li>Unlimited matches per client file</li>
+            <li>Email support from the founder</li>
+          </ul>
+        </div>
+      </div>
+      <p class="plans-foot">Works with CSV exports from QuickBooks Online, Xero and most ERPs. The Chrome extension and Sheets automation are planned — they are not part of this preview build.</p>
+
+      <div class="waitlist" id="waitlist">
+        <h3>Reserve the $49 Beta seat</h3>
+        <p>Paid plans open after the 14-day test. Reserving is free — no card, no charge today. The reservation form is a 30-second Google Form (work email, your role, and the one thing that breaks most in your 3-way match today), and we&rsquo;ll email you when the Chrome extension, Sheets automation and billing go live.</p>
+        <div class="cta-row">
+          <a class="btn primary" id="wlCta" href="https://docs.google.com/forms/d/e/1FAIpQLSecg-vgDeo_jtZqJxo-mWwPs6tmv_CIL0Gy6x5MG-Ukloo2-A/viewform" target="_blank" rel="noopener noreferrer">Reserve $49 Beta (Google Form) →</a>
+        </div>
+        <p class="wl-notice" id="wlNotice">CSV checks run 100% offline in your browser (CSP-locked — this page makes zero network requests). The waitlist opens in a separate Google Form tab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Quick answers</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Does my data get uploaded anywhere?</summary>
+          <p>No. The page is a single HTML file. All matching runs in your browser tab, and the page&rsquo;s Content-Security-Policy blocks every network request (connect-src &lsquo;none&rsquo;). You can disconnect from the internet after loading the page and it keeps working.</p>
+        </details>
+        <details>
+          <summary>What exactly does it check?</summary>
+          <p>Nine exception types: duplicate invoice after a vendor revision, 15-digit reference collisions, unit price above tolerance, quantity over-billed vs receipt, partial delivery billed as full, missing or invalid PO reference, freight/surcharge above the PO allowance, no receipt on file, and invoice lines that are not on the PO. Units are matched by PO number as exact text; price and freight variances pass if they are inside either the % or the $ tolerance.</p>
+        </details>
+        <details>
+          <summary>What files do I need?</summary>
+          <p>Three CSVs: purchase orders, receipts/GRN and vendor invoices. Templates are on each upload card. Column names are matched loosely (for example &ldquo;PO Number&rdquo;, &ldquo;PO&rdquo; or &ldquo;po_number&rdquo; all work). One PO per invoice.</p>
+        </details>
+        <details>
+          <summary>Is this a replacement for QuickBooks or Xero?</summary>
+          <p>No. It reads your CSV exports and gives you an exception report before you pay. It does not log into your accounting system and does not write anything back.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>3-Way Match Checker — free browser checker (beta) · Jan 2, 2027 · No uploads, no accounts, no tracking on this page.</span>
+    <span>Built for bookkeepers and 1–3 person AP teams.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =================================================================
+     CONFIG
+     ================================================================= */
+  // Waitlist: a Google Form opened in a new tab (outbound link only).
+  // This page keeps CSP connect-src 'none' and form-action 'none', so it never
+  // submits or sends anything itself — the form runs on Google's side.
+  var WAITLIST_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSecg-vgDeo_jtZqJxo-mWwPs6tmv_CIL0Gy6x5MG-Ukloo2-A/viewform';
+  var DEFAULT_TOL_PCT = 2.0;
+  var DEFAULT_TOL_USD = 5.0;
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* =================================================================
+     FORMAT / PARSE HELPERS
+     ================================================================= */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function round2(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return 0;
+    return Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+  }
+  function money(n) {
+    var v = round2(n);
+    var neg = v < 0;
+    var s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (neg ? '-$' : '$') + s;
+  }
+  function fmtQty(n) {
+    var v = Number(n) || 0;
+    if (Math.abs(v - Math.round(v)) < 1e-9) return Math.round(v).toLocaleString('en-US');
+    return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  function fmtTolPct(p) {
+    var v = Number(p);
+    if (!isFinite(v)) return String(p);
+    return String(Math.round(v * 100) / 100);
+  }
+  function fmtDate(ms, raw) {
+    if (ms != null && isFinite(ms)) {
+      var d = new Date(ms);
+      return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
+    }
+    return raw ? String(raw) : '';
+  }
+  function parseDateMs(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return null;
+    var m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m) return Date.UTC(+m[3], +m[1] - 1, +m[2]);
+    var t = Date.parse(s);
+    return isNaN(t) ? null : t;
+  }
+  function toNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    if (v == null) return NaN;
+    var s = String(v).trim();
+    if (!s) return NaN;
+    var neg = /^\(.*\)$/.test(s);
+    if (neg) s = s.slice(1, -1);
+    s = s.replace(/\u2212/g, '-').replace(/[^0-9.+\-]/g, '');
+    if (!/^[-+]?\d*\.?\d+$/.test(s)) return NaN;
+    var n = parseFloat(s);
+    if (neg) n = -n;
+    return isFinite(n) ? n : NaN;
+  }
+  // Exact-text reference key. References are NEVER parsed as numbers.
+  function normRef(v) {
+    return String(v == null ? '' : v).trim().toUpperCase().replace(/[\u2010-\u2015]/g, '-').replace(/\s+/g, '');
+  }
+  function normSku(v) {
+    return String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
+  }
+  function normLine(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return '';
+    if (/^\d+(\.0+)?$/.test(s)) return String(parseInt(s, 10));
+    return s.toUpperCase();
+  }
+  function normVendor(v) {
+    return String(v == null ? '' : v).toLowerCase().replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/\b(co|company|inc|incorporated|llc|ltd|limited|corp|corporation|plc|pty|the)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function get(obj, key) { return obj == null ? undefined : obj[key]; }
+
+  /* =================================================================
+     CSV (RFC-4180 style: quotes, escaped quotes, CRLF, BOM)
+     ================================================================= */
+  function parseCSV(text) {
+    if (typeof text !== 'string') text = String(text == null ? '' : text);
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var rows = [];
+    var row = [], field = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else { inQ = false; }
+        } else field += c;
+      } else if (c === '"') {
+        inQ = true;
+      } else if (c === ',') {
+        row.push(field); field = '';
+      } else if (c === '\n') {
+        row.push(field); field = ''; rows.push(row); row = [];
+      } else if (c === '\r') {
+        if (text[i + 1] === '\n') i++;
+        row.push(field); field = ''; rows.push(row); row = [];
+      } else field += c;
+    }
+    if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ''; }); });
+  }
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    // neutralize spreadsheet formula injection on text cells
+    if (/^[=+@]/.test(s) || /^-(?!\d)/.test(s)) s = "'" + s;
+    if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function toCSV(rows) {
+    return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function downloadFile(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* =================================================================
+     SLOT DEFINITIONS: canonical fields + header aliases (normalized: lowercase a-z0-9)
+     ================================================================= */
+  var PO_ALIASES = ['ponumber', 'po', 'pono', 'ponum', 'purchaseorder', 'purchaseordernumber', 'poreference', 'poref'];
+  var VENDOR_ALIASES = ['vendor', 'vendorname', 'supplier', 'suppliername'];
+  var LINE_ALIASES = ['line', 'lineno', 'linenumber', 'linenum', 'lineno'];
+  var SKU_ALIASES = ['sku', 'itemcode', 'itemno', 'partnumber', 'productcode', 'skucode'];
+  var DESC_ALIASES = ['description', 'desc', 'itemdescription', 'product', 'item'];
+  var PRICE_ALIASES = ['unitprice', 'price', 'unitcost', 'cost', 'rate'];
+
+  var SLOT_DEFS = {
+    po: {
+      label: 'purchase orders (PO)',
+      required: ['po_number', 'vendor', 'qty_ordered', 'unit_price'],
+      fields: {
+        po_number: PO_ALIASES,
+        vendor: VENDOR_ALIASES,
+        po_date: ['podate', 'orderdate', 'date'],
+        line: LINE_ALIASES,
+        sku: SKU_ALIASES,
+        description: DESC_ALIASES,
+        qty_ordered: ['qtyordered', 'qty', 'quantity', 'orderedqty', 'orderqty', 'quantityordered'],
+        unit_price: PRICE_ALIASES,
+        freight_allowance: ['freightallowance', 'freight', 'shipping', 'shippingallowance', 'shippingandhandling', 'delivery']
+      }
+    },
+    grn: {
+      label: 'receipts / GRN',
+      required: ['po_number', 'qty_received'],
+      fields: {
+        grn_number: ['grnnumber', 'grn', 'receiptnumber', 'receiptno', 'receipt', 'deliverynumber', 'deliverynote', 'packingslip'],
+        po_number: PO_ALIASES,
+        vendor: VENDOR_ALIASES,
+        received_date: ['receiveddate', 'receiptdate', 'deliverydate', 'date'],
+        line: LINE_ALIASES,
+        sku: SKU_ALIASES,
+        qty_received: ['qtyreceived', 'qty', 'quantity', 'received', 'quantityreceived', 'receivedqty']
+      }
+    },
+    inv: {
+      label: 'vendor invoices',
+      required: ['invoice_number', 'qty_billed', 'unit_price'],
+      fields: {
+        invoice_number: ['invoicenumber', 'invoice', 'invoiceno', 'billnumber', 'billno', 'inv', 'invno', 'invoicenum', 'invoiceid'],
+        vendor: VENDOR_ALIASES,
+        invoice_date: ['invoicedate', 'billdate', 'date'],
+        po_number: PO_ALIASES,
+        line: LINE_ALIASES,
+        sku: SKU_ALIASES,
+        description: DESC_ALIASES,
+        qty_billed: ['qtybilled', 'qty', 'quantity', 'billedqty', 'quantitybilled', 'billed'],
+        unit_price: PRICE_ALIASES,
+        freight: ['freight', 'freightcharges', 'shipping', 'shippingcharges', 'shippingandhandling', 'delivery', 'deliverycharge'],
+        tax: ['tax', 'salestax', 'vat', 'gst', 'taxamount']
+      }
+    }
+  };
+
+  function parseSlot(slot, text) {
+    var def = SLOT_DEFS[slot];
+    var rows = parseCSV(text);
+    if (rows.length < 2) return { ok: false, error: 'Needs a header row and at least one data row.' };
+    var header = rows[0].map(function (h) { return String(h).toLowerCase().replace(/[^a-z0-9]/g, ''); });
+    var col = {}, used = {};
+    Object.keys(def.fields).forEach(function (field) {
+      for (var a = 0; a < def.fields[field].length; a++) {
+        var idx = header.indexOf(def.fields[field][a]);
+        if (idx >= 0 && !used[idx]) { col[field] = idx; used[idx] = true; break; }
+      }
+    });
+    var missing = def.required.filter(function (f) { return col[f] == null; });
+    if (missing.length) {
+      var colNames = { po_number: 'po_number', vendor: 'vendor', qty_ordered: 'qty_ordered', unit_price: 'unit_price', qty_received: 'qty_received', invoice_number: 'invoice_number', qty_billed: 'qty_billed' };
+      return { ok: false, error: 'Missing required column' + (missing.length > 1 ? 's' : '') + ': ' + missing.map(function (f) { return colNames[f] || f; }).join(', ') };
+    }
+    var recs = [];
+    for (var i = 1; i < rows.length; i++) {
+      var r = rows[i];
+      var g = function (f) {
+        if (col[f] == null) return '';
+        var v = r[col[f]];
+        return v == null ? '' : String(v).trim();
+      };
+      if (slot === 'po') {
+        var poRaw = g('po_number');
+        recs.push({
+          poRaw: poRaw, po: normRef(poRaw), vendor: g('vendor'), vendorKey: normVendor(g('vendor')),
+          dateRaw: g('po_date'), dateMs: parseDateMs(g('po_date')), line: normLine(g('line')), sku: normSku(g('sku')),
+          desc: g('description'), qty: toNum(g('qty_ordered')), price: toNum(g('unit_price')),
+          freight: col.freight_allowance != null ? toNum(g('freight_allowance')) : NaN, idx: i
+        });
+      } else if (slot === 'grn') {
+        var gPoRaw = g('po_number');
+        recs.push({
+          grn: g('grn_number'), poRaw: gPoRaw, po: normRef(gPoRaw), vendor: g('vendor'), vendorKey: normVendor(g('vendor')),
+          dateRaw: g('received_date'), dateMs: parseDateMs(g('received_date')), line: normLine(g('line')), sku: normSku(g('sku')),
+          qty: toNum(g('qty_received')), idx: i
+        });
+      } else {
+        var iPoRaw = g('po_number');
+        recs.push({
+          invRaw: g('invoice_number'), inv: normRef(g('invoice_number')), vendor: g('vendor'), vendorKey: normVendor(g('vendor')),
+          dateRaw: g('invoice_date'), dateMs: parseDateMs(g('invoice_date')), poRaw: iPoRaw, po: normRef(iPoRaw),
+          line: normLine(g('line')), sku: normSku(g('sku')), desc: g('description'),
+          qty: toNum(g('qty_billed')), price: toNum(g('unit_price')),
+          freight: col.freight != null ? toNum(g('freight')) : NaN, tax: col.tax != null ? toNum(g('tax')) : NaN, idx: i
+        });
+      }
+    }
+    return { ok: true, records: recs };
+  }
+
+  /* =================================================================
+     EXCEPTION CATALOG
+     ================================================================= */
+  var EX = {
+    DUPLICATE: { label: 'Possible duplicate invoice', sev: 'hold', action: 'Do not pay until the vendor confirms which invoice is valid. Void or credit the re-issued copy.' },
+    REF_COLLISION: { label: 'Reference collision (15-digit ID)', sev: 'verify', action: "Confirm the PO number character by character before paying. Don't re-check this ID in Excel." },
+    PRICE_VARIANCE: { label: 'Unit price above tolerance', sev: 'hold', action: 'Hold the variance or ask the vendor for a credit note before paying.' },
+    QTY_OVER_BILLED: { label: 'Quantity over-billed vs receipt', sev: 'hold', action: 'Pay only for the quantity received, or ask for a corrected invoice.' },
+    PARTIAL_BILLED_FULL: { label: 'Partial delivery billed as full', sev: 'hold', action: 'Hold the un-received portion and ask for an invoice for the quantity actually received.' },
+    NO_PO: { label: 'Missing / invalid PO reference', sev: 'hold', action: 'Get a valid PO from the approver before paying, or route it as a non-PO expense.' },
+    FREIGHT_MISMATCH: { label: 'Freight / surcharge above PO allowance', sev: 'hold', action: 'Hold the excess freight, or get it approved or credited in writing.' },
+    NO_RECEIPT: { label: 'No receipt (GRN) on file', sev: 'hold', action: "Don't pay until receiving confirms the delivery." },
+    NOT_ON_PO: { label: 'Line not on the PO', sev: 'hold', action: 'Check whether the line was authorised; get a PO amendment or a credit.' }
+  };
+
+  /* =================================================================
+     ENGINE — deterministic 3-way match, pure function of the parsed rows
+     ================================================================= */
+  function sig15(ref) {
+    // Only pure-digit references with more than 15 significant digits can collide in Excel floats.
+    var s = String(ref == null ? '' : ref).trim().replace(/\s+/g, '');
+    if (!/^\d+$/.test(s)) return null;
+    var sig = s.replace(/^0+/, '');
+    if (sig.length < 16) return null;
+    return sig.slice(0, 15);
+  }
+  function collisionMap(items) {
+    var groups = new Map();
+    items.forEach(function (it) {
+      var k = sig15(it.key);
+      if (!k) return;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(it);
+    });
+    var out = new Map();
+    groups.forEach(function (arr, k) {
+      if (arr.length < 2) return;
+      arr.forEach(function (it) {
+        out.set(it.key, arr.filter(function (x) { return x.key !== it.key; }));
+      });
+    });
+    return out;
+  }
+  function revisionSuffix(orig, rev) {
+    if (!orig || !rev || rev === orig) return '';
+    if (rev.indexOf(orig) === 0) {
+      var tail = rev.slice(orig.length);
+      if (/^[-_ ]?(R\d*|REV\d*|REVISED|COPY|V\d+|DUP)$/i.test(tail)) return tail.trim();
+    }
+    return '';
+  }
+
+  function runEngine(data, tol) {
+    var tolPct = Math.max(0, Number(tol && tol.pct));
+    var tolUsd = Math.max(0, Number(tol && tol.usd));
+    if (!isFinite(tolPct)) tolPct = DEFAULT_TOL_PCT;
+    if (!isFinite(tolUsd)) tolUsd = DEFAULT_TOL_USD;
+
+    var poData = data.po || [], grnData = data.grn || [], invData = data.inv || [];
+    var exceptions = [];
+
+    /* ---- index POs by exact text key ---- */
+    var poMap = new Map();
+    poData.forEach(function (r) {
+      if (!r.po) return;
+      var p = poMap.get(r.po);
+      if (!p) {
+        p = { key: r.po, raw: r.poRaw, vendor: r.vendor, vendorKey: r.vendorKey, dateRaw: r.dateRaw, lines: [], freight: null };
+        poMap.set(r.po, p);
+      }
+      p.lines.push(r);
+      if (p.freight == null && isFinite(r.freight)) p.freight = r.freight;
+    });
+
+    /* ---- index receipts by exact PO key ---- */
+    var grnByPo = new Map();
+    grnData.forEach(function (r) {
+      if (!r.po) return;
+      if (!grnByPo.has(r.po)) grnByPo.set(r.po, []);
+      grnByPo.get(r.po).push(r);
+    });
+
+    /* ---- group invoice rows into invoices ---- */
+    var invoices = [];
+    var invMap = new Map();
+    invData.forEach(function (r) {
+      if (!r.inv) return;
+      var g = invMap.get(r.inv);
+      if (!g) {
+        g = { key: r.inv, raw: r.invRaw, vendor: '', vendorKey: '', dateRaw: '', dateMs: null, poKey: '', poRaw: '', lines: [], freight: null, tax: null, order: invoices.length, gross: 0, exCount: 0, hold: false, verify: false };
+        invMap.set(r.inv, g); invoices.push(g);
+      }
+      if (!g.vendor && r.vendor) { g.vendor = r.vendor; g.vendorKey = r.vendorKey; }
+      if (g.dateMs == null && r.dateMs != null) { g.dateMs = r.dateMs; g.dateRaw = r.dateRaw; }
+      if (!g.dateRaw && r.dateRaw) g.dateRaw = r.dateRaw;
+      if (!g.poKey && r.po) { g.poKey = r.po; g.poRaw = r.poRaw; }
+      if (g.freight == null && isFinite(r.freight)) g.freight = r.freight;
+      if (g.tax == null && isFinite(r.tax)) g.tax = r.tax;
+      if (isFinite(r.qty) && isFinite(r.price)) g.gross += r.qty * r.price;
+      g.lines.push({ line: r.line, sku: r.sku, desc: r.desc, qty: r.qty, price: r.price, order: g.lines.length, skuRaw: r.sku });
+    });
+    invoices.forEach(function (g) {
+      g.freight = (g.freight == null ? 0 : g.freight);
+      g.tax = (g.tax == null ? 0 : g.tax);
+      g.total = round2(g.gross + g.freight + g.tax);
+    });
+
+    /* ---- reference-collision groups (15-digit float trap) ---- */
+    var poCollisions = collisionMap(Array.from(poMap.values()).map(function (p) { return { key: p.key, ref: p.raw, extra: p.vendor }; }));
+    var invCollisions = collisionMap(invoices.map(function (g) { return { key: g.key, ref: g.raw, extra: g.vendor }; }));
+
+    /* ---- duplicate detection: same vendor + same PO + same total, later invoice flagged ---- */
+    var orderSorted = invoices.slice().sort(function (a, b) {
+      var da = a.dateMs == null ? Infinity : a.dateMs;
+      var db = b.dateMs == null ? Infinity : b.dateMs;
+      if (da !== db) return da - db;
+      return a.order - b.order;
+    });
+    var dupOf = new Map();
+    for (var i = 0; i < orderSorted.length; i++) {
+      for (var j = i + 1; j < orderSorted.length; j++) {
+        var a = orderSorted[i], b = orderSorted[j];
+        if (a.key === b.key) continue;
+        if (!a.poKey || a.poKey !== b.poKey) continue;
+        if (!a.vendorKey || a.vendorKey !== b.vendorKey) continue;
+        if (Math.abs(a.total - b.total) > 0.01) continue;
+        if (!dupOf.has(b.key)) dupOf.set(b.key, a);
+      }
+    }
+
+    function pushEx(g, code, risk, detail) {
+      var meta = EX[code];
+      exceptions.push({
+        invoice: g.raw, invoiceKey: g.key, vendor: g.vendor || '', po: g.poRaw || '',
+        dateRaw: g.dateRaw, dateMs: g.dateMs, code: code, title: meta.label, sev: meta.sev,
+        action: meta.action, detail: detail, risk: round2(risk || 0), invoiceTotal: g.total
+      });
+      g.exCount++;
+      if (meta.sev === 'hold') g.hold = true; else g.verify = true;
+    }
+
+    function findPoLine(po, ln, nInvLines) {
+      if (ln.line) {
+        var m = po.lines.find(function (l) { return l.line && l.line === ln.line; });
+        if (m) return m;
+      }
+      if (ln.sku) {
+        var m2 = po.lines.find(function (l) { return l.sku && l.sku === ln.sku; });
+        if (m2) return m2;
+      }
+      if (po.lines.length === 1) return po.lines[0];
+      if (po.lines.length === nInvLines) return po.lines[ln.order] || null;
+      return null;
+    }
+
+    function receiptFor(po, poLine) {
+      var rs = grnByPo.get(po.key) || [];
+      if (!rs.length) return { qty: 0, found: false, refText: '' };
+      var m = rs.filter(function (r) {
+        return (r.line && poLine.line && r.line === poLine.line) || (r.sku && poLine.sku && r.sku === poLine.sku);
+      });
+      if (!m.length && po.lines.length === 1 && rs.every(function (r) { return !r.line && !r.sku; })) m = rs;
+      if (!m.length) return { qty: 0, found: false, refText: '' };
+      var qty = m.reduce(function (s, r) { return s + (isFinite(r.qty) ? r.qty : 0); }, 0);
+      var refText = '';
+      var first = m[0];
+      if (first.grn) refText = ' (' + first.grn + (first.dateRaw ? ', ' + fmtDate(first.dateMs, first.dateRaw) : '') + (m.length > 1 ? ' + ' + (m.length - 1) + ' more' : '') + ')';
+      return { qty: qty, found: true, refText: refText };
+    }
+
+    var tolText = fmtTolPct(tolPct) + '% / ' + money(tolUsd);
+
+    /* ---- per-invoice checks ---- */
+    invoices.forEach(function (g) {
+      var po = g.poKey ? poMap.get(g.poKey) : null;
+      if (!g.poKey) {
+        pushEx(g, 'NO_PO', g.total, 'No PO number on this invoice. The full ' + money(g.total) + ' has no PO behind it.');
+        return;
+      }
+      if (!po) {
+        pushEx(g, 'NO_PO', g.total, 'PO "' + g.poRaw + '" was not found in the PO file. The full ' + money(g.total) + ' is unsupported — check for a typo or approve it as a non-PO bill.');
+        return;
+      }
+
+      var priceRisk = 0, priceParts = [];
+      var partialRisk = 0, partialParts = [];
+      var overRisk = 0, overParts = [];
+      var noReceiptRisk = 0, noReceiptParts = [];
+      var notOnPoRisk = 0, notOnPoParts = [];
+
+      g.lines.forEach(function (ln) {
+        var qtyB = isFinite(ln.qty) ? ln.qty : 0;
+        var prB = isFinite(ln.price) ? ln.price : 0;
+        var label = ln.desc || ln.skuRaw || ln.sku || ('Line ' + (ln.order + 1));
+        var poLine = findPoLine(po, ln, g.lines.length);
+        if (!poLine) {
+          var amt0 = round2(qtyB * prB);
+          notOnPoRisk += amt0;
+          notOnPoParts.push(label + ' (' + fmtQty(qtyB) + ' × ' + money(prB) + ' = ' + money(amt0) + ') is not on ' + po.raw + '.');
+          return;
+        }
+        var rc = receiptFor(po, poLine);
+        var qtyO = isFinite(poLine.qty) ? poLine.qty : 0;
+        var qtyR = rc.qty;
+        var poPrice = isFinite(poLine.price) ? poLine.price : 0;
+
+        if (!rc.found) {
+          var amt1 = round2(qtyB * prB);
+          noReceiptRisk += amt1;
+          noReceiptParts.push('No receipt on file for ' + (ln.skuRaw || label) + ' on ' + po.raw + ' (' + fmtQty(qtyB) + ' billed, ' + money(amt1) + ').');
+        } else if (qtyB > qtyR + 1e-9) {
+          var overQty = qtyB - qtyR;
+          var unit = poPrice || prB;
+          var amt2 = round2(overQty * unit);
+          if (Math.abs(qtyB - qtyO) < 1e-9 && qtyR < qtyO - 1e-9) {
+            partialRisk += amt2;
+            partialParts.push('Invoice bills the full PO quantity (' + fmtQty(qtyB) + ') of ' + label + ', but only ' + fmtQty(qtyR) + ' of ' + fmtQty(qtyO) + ' were received' + rc.refText + '. ' + fmtQty(overQty) + ' units × ' + money(unit) + ' = ' + money(amt2) + ' not yet received.');
+          } else {
+            overRisk += amt2;
+            var extra = '';
+            if (qtyB > qtyO + 1e-9) extra = ' The invoice also exceeds the PO quantity by ' + fmtQty(qtyB - qtyO) + '.';
+            overParts.push(label + ': billed ' + fmtQty(qtyB) + ' vs ' + fmtQty(qtyR) + ' received (PO ordered ' + fmtQty(qtyO) + ').' + extra + ' ' + fmtQty(overQty) + ' units over-billed × ' + money(unit) + ' = ' + money(amt2) + '.');
+          }
+        }
+
+        if (prB > poPrice + 1e-9) {
+          var diff = round2(prB - poPrice);
+          var pct = poPrice > 0 ? (diff / poPrice) * 100 : Infinity;
+          var varAmt = round2(diff * qtyB);
+          var withinPct = poPrice > 0 && pct <= tolPct + 1e-9;
+          var withinUsd = varAmt <= tolUsd + 1e-9;
+          if (!(withinPct || withinUsd)) {
+            priceRisk += varAmt;
+            priceParts.push(label + ' billed at ' + money(prB) + ' vs PO price ' + money(poPrice) + ' (+' + money(diff) + '/unit, +' + pct.toFixed(2) + '%). ' + fmtQty(qtyB) + ' units × ' + money(diff) + ' = ' + money(varAmt) + ' over the ' + tolText + ' tolerance.');
+          }
+        }
+      });
+
+      if (priceRisk > 0) pushEx(g, 'PRICE_VARIANCE', priceRisk, priceParts.join(' '));
+      if (partialRisk > 0) pushEx(g, 'PARTIAL_BILLED_FULL', partialRisk, partialParts.join(' '));
+      if (overRisk > 0) pushEx(g, 'QTY_OVER_BILLED', overRisk, overParts.join(' '));
+      if (noReceiptRisk > 0) pushEx(g, 'NO_RECEIPT', noReceiptRisk, noReceiptParts.join(' '));
+      if (notOnPoRisk > 0) pushEx(g, 'NOT_ON_PO', notOnPoRisk, notOnPoParts.join(' '));
+
+      /* freight / surcharge vs PO allowance */
+      var poFreight = po.freight == null ? 0 : po.freight;
+      var invFreight = g.freight || 0;
+      var fDiff = round2(invFreight - poFreight);
+      if (fDiff > 0) {
+        var fPct = poFreight > 0 ? (fDiff / poFreight) * 100 : Infinity;
+        var fWithinPct = poFreight > 0 && fPct <= tolPct + 1e-9;
+        var fWithinUsd = fDiff <= tolUsd + 1e-9;
+        if (!(fWithinPct || fWithinUsd)) {
+          var fd;
+          if (poFreight > 0) fd = 'Freight billed ' + money(invFreight) + ' vs PO allowance ' + money(poFreight) + ' (+' + money(fDiff) + ', +' + fPct.toFixed(1) + '%).';
+          else fd = 'Freight billed ' + money(invFreight) + ' but the PO allows $0.00 (no freight authorised).';
+          fd += ' Above the ' + tolText + ' tolerance.';
+          pushEx(g, 'FREIGHT_MISMATCH', fDiff, fd);
+        }
+      }
+
+      /* reference collision: exact match succeeded, but a 15-digit spreadsheet lookup would collide */
+      var col = poCollisions.get(po.key);
+      if (col && col.length) {
+        var other = col[0];
+        pushEx(g, 'REF_COLLISION', g.total, 'PO ' + po.raw + ' matches exactly, but it shares its first 15 digits with ' + other.ref + (other.extra ? ' (' + other.extra + ')' : '') + '. Excel keeps only 15 significant digits, so a spreadsheet lookup rounds both to ' + sig15(po.key) + '000 and could tie this invoice to the wrong PO.');
+      }
+      var icol = invCollisions.get(g.key);
+      if (icol && icol.length) {
+        pushEx(g, 'REF_COLLISION', g.total, 'Invoice number ' + g.raw + ' shares its first 15 digits with ' + icol[0].ref + ' — a spreadsheet comparison would treat them as the same invoice.');
+      }
+
+      /* duplicate after vendor revision */
+      var d0 = dupOf.get(g.key);
+      if (d0) {
+        var suffix = revisionSuffix(d0.key, g.key);
+        var dd = 'Same vendor, same PO (' + po.raw + ') and same total (' + money(g.total) + ') as ' + d0.raw + (d0.dateRaw ? ' dated ' + fmtDate(d0.dateMs, d0.dateRaw) : '') + '. ';
+        if (suffix) dd += 'The invoice number looks like a revised re-issue (' + suffix + '). ';
+        dd += 'QuickBooks/Xero duplicate warnings only compare the exact bill number, so a re-issued number slips through.';
+        pushEx(g, 'DUPLICATE', g.total, dd);
+      }
+    });
+
+    /* ---- finalize invoice status + order exceptions ---- */
+    invoices.forEach(function (g) {
+      g.status = g.hold ? 'HOLD' : (g.verify ? 'VERIFY' : 'PASS');
+    });
+    var sevRank = { hold: 0, verify: 1 };
+    exceptions.sort(function (a, b) {
+      if (sevRank[a.sev] !== sevRank[b.sev]) return sevRank[a.sev] - sevRank[b.sev];
+      if (b.risk !== a.risk) return b.risk - a.risk;
+      return a.invoice.localeCompare(b.invoice);
+    });
+
+    var flagged = invoices.filter(function (g) { return g.exCount > 0; });
+    var passedList = invoices.filter(function (g) { return g.exCount === 0; });
+    var summary = {
+      invoices: invoices.length,
+      passed: passedList.length,
+      flagged: flagged.length,
+      holdInvoices: flagged.filter(function (g) { return g.hold; }).length,
+      verifyInvoices: flagged.filter(function (g) { return !g.hold && g.verify; }).length,
+      exceptions: exceptions.length,
+      holdRows: exceptions.filter(function (e) { return e.sev === 'hold'; }).length,
+      verifyRows: exceptions.filter(function (e) { return e.sev === 'verify'; }).length,
+      atRisk: round2(exceptions.reduce(function (s, e) { return s + e.risk; }, 0)),
+      totalAP: round2(invoices.reduce(function (s, g) { return s + g.total; }, 0)),
+      passedValue: round2(passedList.reduce(function (s, g) { return s + g.total; }, 0)),
+      poLines: poData.length, grnLines: grnData.length, invLines: invData.length,
+      poCount: poMap.size,
+      tolPct: tolPct, tolUsd: tolUsd
+    };
+    return { invoices: invoices, passed: passedList, exceptions: exceptions, summary: summary };
+  }
+
+  /* =================================================================
+     SAMPLE DATA — fictional US hospitality buyer (Redwood Ridge Hospitality), Dec 2026.
+     All companies, people, numbers are made up. Contains 7 deliberate exceptions + 3 clean invoices.
+     ================================================================= */
+  var SAMPLE_PO = [
+    ['po_number', 'vendor', 'po_date', 'line', 'sku', 'description', 'qty_ordered', 'unit_price', 'freight_allowance'],
+    ['PO-2027-0101', 'Cascade Paper Co.', '2026-12-18', '1', 'CP-8100', 'Kraft roll towel, 800 ft (12 rolls)', '40', '34.50', '65.00'],
+    ['PO-2027-0102', 'Cascade Paper Co.', '2026-12-19', '1', 'CP-2250', 'Centerfold napkins, 2-ply (6,000/cs)', '25', '42.80', '45.00'],
+    ['PO-2027-0103', 'Harbor Point Supply', '2026-12-20', '1', 'HP-5001', 'Quat sanitizer concentrate, 1 gal (4/cs)', '30', '28.90', '0.00'],
+    ['PO-2027-0104', 'Northline Foods', '2026-12-21', '1', 'NF-1040', 'Bread flour, 50 lb bag', '100', '24.20', '95.00'],
+    ['PO-2027-0105', 'Northline Foods', '2026-12-22', '1', 'NF-2215', 'Tomato paste, #10 can (6/cs)', '100', '31.40', '80.00'],
+    ['PO-2027-0106', 'Summit Linen & Textile', '2026-12-23', '1', 'SL-3300', 'Bath towels, 27x52 white (dozen)', '50', '38.00', '85.00'],
+    ['PO-2027-0107', 'Northline Foods', '2026-12-26', '1', 'NF-3320', 'Olive oil, extra virgin 1L (12/cs)', '24', '58.50', '60.00'],
+    ['450001234567890002', 'Northline Foods', '2026-12-26', '1', 'NF-4400', 'Canola oil, 35 lb jug', '60', '18.75', '0.00'],
+    ['450001234567890001', 'Kestrel Packaging Co.', '2026-12-15', '1', 'KP-9910', 'Stretch wrap, 18 in (4 rolls)', '12', '46.00', '0.00']
+  ];
+
+  var SAMPLE_GRN = [
+    ['grn_number', 'po_number', 'vendor', 'received_date', 'line', 'sku', 'qty_received'],
+    ['GRN-2026-3301', 'PO-2027-0101', 'Cascade Paper Co.', '2026-12-22', '1', 'CP-8100', '40'],
+    ['GRN-2026-3302', 'PO-2027-0102', 'Cascade Paper Co.', '2026-12-23', '1', 'CP-2250', '25'],
+    ['GRN-2026-3305', 'PO-2027-0103', 'Harbor Point Supply', '2026-12-23', '1', 'HP-5001', '30'],
+    ['GRN-2026-3312', 'PO-2027-0104', 'Northline Foods', '2026-12-27', '1', 'NF-1040', '60'],
+    ['GRN-2026-3315', 'PO-2027-0105', 'Northline Foods', '2026-12-28', '1', 'NF-2215', '100'],
+    ['GRN-2026-3318', 'PO-2027-0106', 'Summit Linen & Textile', '2026-12-28', '1', 'SL-3300', '50'],
+    ['GRN-2026-3321', 'PO-2027-0107', 'Northline Foods', '2026-12-29', '1', 'NF-3320', '24'],
+    ['GRN-2026-3322', '450001234567890002', 'Northline Foods', '2026-12-30', '1', 'NF-4400', '60']
+  ];
+
+  var SAMPLE_INV = [
+    ['invoice_number', 'vendor', 'invoice_date', 'po_number', 'line', 'sku', 'description', 'qty_billed', 'unit_price', 'freight', 'tax'],
+    ['INV-CP-77790', 'Cascade Paper Co.', '2026-12-29', 'PO-2027-0101', '1', 'CP-8100', 'Kraft roll towel, 800 ft (12 rolls)', '40', '34.50', '65.00', '0.00'],
+    ['INV-CP-77812', 'Cascade Paper Co.', '2026-12-30', 'PO-2027-0102', '1', 'CP-2250', 'Centerfold napkins, 2-ply (6,000/cs)', '25', '45.54', '45.00', '0.00'],
+    ['INV-HP-33041', 'Harbor Point Supply', '2026-12-27', 'PO-2027-0103', '1', 'HP-5001', 'Quat sanitizer concentrate, 1 gal (4/cs)', '30', '28.90', '0.00', '0.00'],
+    ['INV-NF-90187', 'Northline Foods', '2026-12-29', 'PO-2027-0104', '1', 'NF-1040', 'Bread flour, 50 lb bag', '100', '24.20', '95.00', '0.00'],
+    ['INV-NF-90210', 'Northline Foods', '2026-12-30', 'PO-2027-0105', '1', 'NF-2215', 'Tomato paste, #10 can (6/cs)', '120', '31.40', '80.00', '0.00'],
+    ['INV-SL-5521', 'Summit Linen & Textile', '2026-12-30', 'PO-2027-0106', '1', 'SL-3300', 'Bath towels, 27x52 white (dozen)', '50', '38.00', '260.00', '0.00'],
+    ['INV-NF-90315', 'Northline Foods', '2026-12-29', 'PO-2027-0107', '1', 'NF-3320', 'Olive oil, extra virgin 1L (12/cs)', '24', '58.50', '60.00', '0.00'],
+    ['INV-NF-90315-R1', 'Northline Foods', '2026-12-31', 'PO-2027-0107', '1', 'NF-3320', 'Olive oil, extra virgin 1L (12/cs)', '24', '58.50', '60.00', '0.00'],
+    ['INV-NF-90322', 'Northline Foods', '2026-12-31', '450001234567890002', '1', 'NF-4400', 'Canola oil, 35 lb jug', '60', '18.75', '0.00', '0.00'],
+    ['INV-BF-4410', 'Bluefin Seafood Co.', '2026-12-30', 'PO-2026-8841', '1', 'BF-120', 'Fresh salmon fillet, trimmed (10 lb case)', '10', '84.00', '75.00', '0.00']
+  ];
+
+  var TEMPLATES = {
+    po: [
+      ['po_number', 'vendor', 'po_date', 'line', 'sku', 'description', 'qty_ordered', 'unit_price', 'freight_allowance'],
+      ['PO-2027-0001', 'Example Vendor Inc.', '2027-01-05', '1', 'SKU-001', 'Example item', '10', '25.00', '0.00']
+    ],
+    grn: [
+      ['grn_number', 'po_number', 'vendor', 'received_date', 'line', 'sku', 'qty_received'],
+      ['GRN-2027-0001', 'PO-2027-0001', 'Example Vendor Inc.', '2027-01-08', '1', 'SKU-001', '10']
+    ],
+    inv: [
+      ['invoice_number', 'vendor', 'invoice_date', 'po_number', 'line', 'sku', 'description', 'qty_billed', 'unit_price', 'freight', 'tax'],
+      ['INV-0001', 'Example Vendor Inc.', '2027-01-09', 'PO-2027-0001', '1', 'SKU-001', 'Example item', '10', '25.00', '0.00', '0.00']
+    ]
+  };
+
+  function sampleCSVs() {
+    return { po: toCSV(SAMPLE_PO), grn: toCSV(SAMPLE_GRN), inv: toCSV(SAMPLE_INV) };
+  }
+  function templateCSV(slot) { return toCSV(TEMPLATES[slot]); }
+
+  /* =================================================================
+     APP STATE + DOM
+     ================================================================= */
+  var state = {
+    files: { po: null, grn: null, inv: null }, // {name, ok, error, rows}
+    records: { po: null, grn: null, inv: null },
+    tol: { pct: DEFAULT_TOL_PCT, usd: DEFAULT_TOL_USD },
+    result: null,
+    source: ''
+  };
+  var SAMPLE_NAMES = { po: 'sample_PO.csv', grn: 'sample_receipts.csv', inv: 'sample_invoices.csv' };
+  var SLOTS = ['po', 'grn', 'inv'];
+
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  function setSlotData(slot, name, text) {
+    var parsed = parseSlot(slot, text);
+    if (parsed.ok) {
+      state.files[slot] = { name: name, ok: true, error: '', rows: parsed.records.length };
+      state.records[slot] = parsed.records;
+    } else {
+      state.files[slot] = { name: name, ok: false, error: parsed.error, rows: 0 };
+      state.records[slot] = null;
+    }
+  }
+
+  function renderSlots() {
+    SLOTS.forEach(function (slot) {
+      var card = $('#card-' + slot);
+      var st = $('#state-' + slot);
+      var f = state.files[slot];
+      card.classList.remove('ok', 'err', 'drag');
+      if (!f) { st.textContent = 'No file loaded'; return; }
+      if (f.ok) {
+        card.classList.add('ok');
+        st.textContent = '✓ ' + f.name + ' · ' + f.rows + ' row' + (f.rows === 1 ? '' : 's');
+      } else {
+        card.classList.add('err');
+        st.textContent = '✕ ' + f.name + ' — ' + f.error;
+      }
+    });
+  }
+
+  function readTol() {
+    var pctEl = $('#tolPct'), usdEl = $('#tolUsd');
+    var pct = parseFloat(pctEl.value);
+    var usd = parseFloat(usdEl.value);
+    if (!isFinite(pct) || pct < 0) pct = DEFAULT_TOL_PCT;
+    if (pct > 100) pct = 100;
+    if (!isFinite(usd) || usd < 0) usd = DEFAULT_TOL_USD;
+    return { pct: pct, usd: usd };
+  }
+
+  function maybeRun(ansi) {
+    var ready = SLOTS.every(function (s) { return state.files[s] && state.files[s].ok; });
+    var statusEl = $('#runStatus');
+    if (!ready) {
+      state.result = null;
+      renderResults();
+      var bad = SLOTS.filter(function (s) { return state.files[s] && !state.files[s].ok; });
+      if (bad.length) {
+        statusEl.className = 'run-status err';
+        statusEl.textContent = 'Could not use ' + bad.map(function (s) { return SLOT_DEFS[s].label; }).join(', ') + ' — see the message on that card.';
+      } else {
+        statusEl.className = 'run-status';
+        statusEl.textContent = 'Load all three CSVs — or press “Load Sample (7 Real Exceptions)” — to run the match.';
+      }
+      return;
+    }
+    runAndRender();
+  }
+
+  function runAndRender() {
+    state.tol = readTol();
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var res = runEngine({ po: state.records.po, grn: state.records.grn, inv: state.records.inv }, state.tol);
+    var ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+    res.elapsedMs = Math.max(0.1, ms);
+    state.result = res;
+    renderResults();
+    var s = res.summary;
+    var statusEl = $('#runStatus');
+    statusEl.className = 'run-status';
+    statusEl.textContent = 'Matched locally in ' + res.elapsedMs.toFixed(1) + ' ms — ' + s.poLines + ' PO lines · ' + s.grnLines + ' receipt lines · ' + s.invoices + ' invoices. Zero bytes sent.';
+  }
+
+  function renderResults() {
+    var res = state.result;
+    var box = $('#results');
+    if (!res) { box.hidden = true; return; }
+    box.hidden = false;
+    var s = res.summary;
+
+    $('#kpiTotal').textContent = String(s.invoices);
+    $('#kpiTotalSub').textContent = money(s.totalAP) + ' total invoice value';
+    $('#kpiPassed').textContent = String(s.passed);
+    $('#kpiPassedSub').textContent = money(s.passedValue) + ' matched — safe to pay';
+    $('#kpiEx').textContent = String(s.exceptions);
+    $('#kpiExSub').textContent = s.holdRows + ' hold · ' + s.verifyRows + ' verify';
+    $('#kpiRisk').textContent = money(s.atRisk);
+    $('#kpiRiskSub').textContent = s.totalAP > 0 ? (Math.round((s.atRisk / s.totalAP) * 1000) / 10) + '% of invoice value' : '—';
+
+    $('#exCountPill').textContent = String(s.exceptions) + (s.exceptions === 1 ? ' exception' : ' exceptions');
+
+    var tbody = $('#exBody');
+    tbody.innerHTML = '';
+    res.exceptions.forEach(function (e) {
+      var tr = document.createElement('tr');
+      var pill = e.sev === 'hold' ? '<span class="pill hold">HOLD</span>' : '<span class="pill verify">VERIFY</span>';
+      tr.innerHTML =
+        '<td class="c-status" data-label="Status">' + pill + '</td>' +
+        '<td class="c-inv" data-label="Invoice"><span class="cell"><span class="mono strong">' + esc(e.invoice) + '</span>' +
+          '<span class="meta">' + esc(fmtDate(e.dateMs, e.dateRaw)) + ' · ' + esc(money(e.invoiceTotal)) + '</span></span></td>' +
+        '<td class="c-vendor" data-label="Vendor"><span class="cell">' + esc(e.vendor || '—') + '</span></td>' +
+        '<td class="c-po" data-label="PO"><span class="cell"><code class="mono">' + esc(e.po || '—') + '</code></span></td>' +
+        '<td class="c-why" data-label="Exception"><span class="cell"><div class="ex-title">' + esc(e.title) + '</div>' +
+          '<div class="ex-detail">' + esc(e.detail) + '</div>' +
+          '<p class="ex-action"><b>Next step:</b> ' + esc(e.action) + '</p></span></td>' +
+        '<td class="c-risk" data-label="At risk">' + esc(money(e.risk)) + '</td>';
+      tbody.appendChild(tr);
+    });
+    var hasEx = res.exceptions.length > 0;
+    $('#exTableWrap').hidden = !hasEx;
+    $('#exEmpty').hidden = hasEx;
+    if (!hasEx) {
+      $('#exEmpty').textContent = 'No exceptions — all ' + s.invoices + ' invoice' + (s.invoices === 1 ? '' : 's') + ' matched PO, receipt and invoice within tolerance.';
+    }
+
+    var pbody = $('#passBody');
+    pbody.innerHTML = '';
+    res.passed.slice().sort(function (a, b) { return b.total - a.total; }).forEach(function (g) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="mono strong">' + esc(g.raw) + '</span></td>' +
+        '<td>' + esc(g.vendor || '—') + '</td>' +
+        '<td><code class="mono">' + esc(g.poRaw || '—') + '</code></td>' +
+        '<td class="num">' + esc(money(g.total)) + '</td>' +
+        '<td><span class="pill pass">PASS</span> <span class="meta" style="display:inline">3-way match within tolerance</span></td>';
+      pbody.appendChild(tr);
+    });
+    $('#passedCount').textContent = String(s.passed);
+    $('#passedBox').hidden = s.passed === 0;
+    $('#btnExport').disabled = false;
+  }
+
+  /* ---------- export ---------- */
+  function exportReportCSV() {
+    var res = state.result;
+    if (!res) return null;
+    var head = ['invoice_number', 'invoice_date', 'vendor', 'po_number', 'exception_code', 'exception', 'severity', 'detail', 'recommended_action', 'amount_at_risk_usd', 'invoice_total_usd', 'tolerance_pct', 'tolerance_usd'];
+    var rows = [head];
+    res.exceptions.forEach(function (e) {
+      rows.push([
+        e.invoice, fmtDate(e.dateMs, e.dateRaw), e.vendor, e.po, e.code, e.title, e.sev === 'hold' ? 'HOLD' : 'VERIFY',
+        e.detail, e.action, e.risk.toFixed(2), e.invoiceTotal.toFixed(2), String(res.summary.tolPct), String(res.summary.tolUsd)
+      ]);
+    });
+    var csv = toCSV(rows);
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    downloadFile('3way_exception_report_' + stamp + '.csv', '\uFEFF' + csv);
+    return csv;
+  }
+
+  /* ---------- sample ---------- */
+  function loadSample() {
+    var s = sampleCSVs();
+    setSlotData('po', SAMPLE_NAMES.po, s.po);
+    setSlotData('grn', SAMPLE_NAMES.grn, s.grn);
+    setSlotData('inv', SAMPLE_NAMES.inv, s.inv);
+    state.source = 'sample';
+    renderSlots();
+    maybeRun();
+    var el = $('#results');
+    if (el && !el.hidden && el.scrollIntoView) {
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { el.scrollIntoView(); }
+    }
+  }
+
+  /* ---------- waitlist (outbound Google Form link only) ---------- */
+  function bindWaitlist() {
+    var cta = $('#wlCta');
+    if (!cta) return;
+    // Single source of truth: the anchor opens the live Google Form in a new tab.
+    cta.setAttribute('href', WAITLIST_URL);
+    cta.setAttribute('target', '_blank');
+    cta.setAttribute('rel', 'noopener noreferrer');
+  }
+
+  /* ---------- file input / drag-drop wiring ---------- */
+  function readFileToSlot(slot, file) {
+    if (!file) return;
+    state.source = 'upload';
+    var reader = new FileReader();
+    reader.onload = function () {
+      setSlotData(slot, file.name || 'file.csv', String(reader.result || ''));
+      renderSlots();
+      maybeRun();
+    };
+    reader.onerror = function () {
+      state.files[slot] = { name: file.name || 'file.csv', ok: false, error: 'Could not read this file.', rows: 0 };
+      state.records[slot] = null;
+      renderSlots();
+      maybeRun();
+    };
+    reader.readAsText(file);
+  }
+
+  function bindUploads() {
+    SLOTS.forEach(function (slot) {
+      var input = $('#file-' + slot);
+      var card = $('#card-' + slot);
+      input.addEventListener('change', function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (f) readFileToSlot(slot, f);
+      });
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        card.addEventListener(evName, function (ev) { ev.preventDefault(); ev.stopPropagation(); card.classList.add('drag'); });
+      });
+      ['dragleave', 'dragend'].forEach(function (evName) {
+        card.addEventListener(evName, function (ev) { ev.preventDefault(); card.classList.remove('drag'); });
+      });
+      card.addEventListener('drop', function (ev) {
+        ev.preventDefault(); ev.stopPropagation(); card.classList.remove('drag');
+        var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) readFileToSlot(slot, f);
+      });
+    });
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    bindUploads();
+    bindWaitlist();
+
+    $('#btnSampleHero').addEventListener('click', loadSample);
+
+    $$('button[data-template]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var slot = btn.getAttribute('data-template');
+        var names = { po: 'PO_template.csv', grn: 'receipts_template.csv', inv: 'invoices_template.csv' };
+        downloadFile(names[slot], '\uFEFF' + templateCSV(slot));
+      });
+    });
+
+    ['tolPct', 'tolUsd'].forEach(function (id) {
+      var el = $('#' + id);
+      el.addEventListener('input', function () {
+        if (state.result) { state.result = null; runAndRender(); }
+      });
+    });
+
+    $('#btnExport').addEventListener('click', exportReportCSV);
+
+    renderSlots();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  /* test / verification hook (exposed read-only helpers; no network) */
+  window.TWC = {
+    version: '1.0.0',
+    sampleCSVs: sampleCSVs,
+    templateCSV: templateCSV,
+    parseCSV: parseCSV,
+    parseSlot: parseSlot,
+    runEngine: runEngine,
+    loadSample: loadSample,
+    exportReportCSV: exportReportCSV,
+    getState: function () { return state; },
+    getResult: function () { return state.result; },
+    WAITLIST_URL: WAITLIST_URL
+  };
+})();
+</script>
+</body>
+</html>
